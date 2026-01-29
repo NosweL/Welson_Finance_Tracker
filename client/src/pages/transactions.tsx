@@ -32,18 +32,18 @@ export default function Transactions() {
       <div className="space-y-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold font-display tracking-tight">Transactions</h2>
-            <p className="text-muted-foreground">Manage your income and expenses</p>
+            <h2 className="text-3xl font-bold font-display tracking-tight">Transaksi</h2>
+            <p className="text-muted-foreground">Kelola pemasukan dan pengeluaran Anda</p>
           </div>
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <DialogTrigger asChild>
               <Button className="shadow-lg shadow-primary/25">
-                <Plus className="w-4 h-4 mr-2" /> Add Transaction
+                <Plus className="w-4 h-4 mr-2" /> Tambah Transaksi
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add Transaction</DialogTitle>
+                <DialogTitle>Tambah Transaksi</DialogTitle>
               </DialogHeader>
               <TransactionForm 
                 categories={categories || []} 
@@ -57,7 +57,7 @@ export default function Transactions() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search transactions..." 
+              placeholder="Cari transaksi..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 bg-background"
@@ -72,11 +72,11 @@ export default function Transactions() {
           <Table>
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>Tanggal</TableHead>
+                <TableHead>Deskripsi</TableHead>
+                <TableHead>Kategori</TableHead>
+                <TableHead className="text-right">Jumlah</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -89,14 +89,14 @@ export default function Transactions() {
               ) : filteredTransactions?.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                    No transactions found. Add one to get started!
+                    Transaksi tidak ditemukan. Tambahkan transaksi baru!
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredTransactions?.map((transaction) => (
                   <TableRow key={transaction.id} className="group hover:bg-muted/50">
                     <TableCell className="font-medium font-mono text-sm text-muted-foreground">
-                      {format(new Date(transaction.date), 'MMM dd, yyyy')}
+                      {format(new Date(transaction.date), 'dd MMM yyyy')}
                     </TableCell>
                     <TableCell className="font-medium">{transaction.description}</TableCell>
                     <TableCell>
@@ -107,7 +107,7 @@ export default function Transactions() {
                       )}
                     </TableCell>
                     <TableCell className={`text-right font-bold ${transaction.category?.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}`}>
-                      {transaction.category?.type === 'income' ? '+' : '-'}${Number(transaction.amount).toFixed(2)}
+                      {transaction.category?.type === 'income' ? '+' : '-'}{formatCurrency(transaction.amount)}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -128,18 +128,18 @@ export default function Transactions() {
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogTitle>Apakah Anda yakin?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete this transaction.
+                                Tindakan ini tidak dapat dibatalkan. Ini akan menghapus transaksi ini secara permanen.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogCancel>Batal</AlertDialogCancel>
                               <AlertDialogAction 
                                 onClick={() => deleteMutation.mutate(transaction.id)}
                                 className="bg-destructive hover:bg-destructive/90"
                               >
-                                Delete
+                                Hapus
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
@@ -157,7 +157,7 @@ export default function Transactions() {
       <Dialog open={!!editingTransaction} onOpenChange={(open) => !open && setEditingTransaction(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Transaction</DialogTitle>
+            <DialogTitle>Ubah Transaksi</DialogTitle>
           </DialogHeader>
           {editingTransaction && (
             <TransactionForm 

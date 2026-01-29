@@ -12,10 +12,10 @@ export default function Landing() {
   }
 
   const features = [
-    "Smart Budgeting & Analytics",
-    "Expense Tracking Made Easy",
-    "Visual Financial Reports",
-    "Secure & Private",
+    "Analisis & Anggaran Cerdas",
+    "Pelacakan Pengeluaran Mudah",
+    "Laporan Keuangan Visual",
+    "Aman & Privat",
   ];
 
   return (
@@ -26,10 +26,10 @@ export default function Landing() {
             <div className="p-2 bg-primary/10 rounded-xl">
               <Wallet className="w-6 h-6 text-primary" />
             </div>
-            <span className="text-xl font-bold font-display">FinTrack</span>
+            <span className="text-xl font-bold font-display">Welson Finance</span>
           </div>
           <Button asChild>
-            <a href="/api/login">Login / Sign Up</a>
+            <a href="/api/login">Masuk / Daftar</a>
           </Button>
         </div>
       </nav>
@@ -47,11 +47,11 @@ export default function Landing() {
             className="space-y-8"
           >
             <h1 className="text-5xl md:text-6xl font-display font-bold leading-tight">
-              Master Your Money <br />
-              <span className="gradient-text">Build Your Future</span>
+              Kuasai Uang Anda <br />
+              <span className="gradient-text">Bangun Masa Depan</span>
             </h1>
             <p className="text-xl text-muted-foreground leading-relaxed">
-              Take control of your finances with powerful tracking, smart budgeting, and detailed insights. Simple enough for anyone, powerful enough for you.
+              Kendalikan keuangan Anda dengan pelacakan yang kuat, anggaran cerdas, dan wawasan mendalam. Cukup sederhana untuk siapa saja, namun cukup kuat untuk Anda.
             </p>
             
             <ul className="space-y-4">
@@ -72,7 +72,7 @@ export default function Landing() {
             <div className="flex gap-4 pt-4">
               <Button size="lg" className="h-12 px-8 text-lg gap-2" asChild>
                 <a href="/api/login">
-                  Get Started Free <ArrowRight className="w-5 h-5" />
+                  Mulai Gratis <ArrowRight className="w-5 h-5" />
                 </a>
               </Button>
             </div>
@@ -88,8 +88,8 @@ export default function Landing() {
             <div className="relative z-10 bg-card border border-border/50 rounded-2xl shadow-2xl p-6 rotate-2 hover:rotate-0 transition-transform duration-500">
               <div className="flex items-center justify-between mb-8">
                 <div>
-                  <div className="text-sm text-muted-foreground">Total Balance</div>
-                  <div className="text-3xl font-bold font-display">$24,562.00</div>
+                  <div className="text-sm text-muted-foreground">Saldo Kas</div>
+                  <div className="text-3xl font-bold font-display">{formatCurrency(24562000)}</div>
                 </div>
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                   <Wallet className="w-6 h-6 text-primary" />
@@ -103,11 +103,11 @@ export default function Landing() {
                         {i === 2 ? '↓' : '↑'}
                       </div>
                       <div>
-                        <div className="font-medium">Transaction {i}</div>
-                        <div className="text-xs text-muted-foreground">Today</div>
+                        <div className="font-medium">Transaksi {i}</div>
+                        <div className="text-xs text-muted-foreground">Hari ini</div>
                       </div>
                     </div>
-                    <div className="font-medium">{i === 2 ? '-' : '+'}${(i * 123.45).toFixed(2)}</div>
+                    <div className="font-medium">{i === 2 ? '-' : '+'}{formatCurrency(i * 1234500)}</div>
                   </div>
                 ))}
               </div>

@@ -25,39 +25,39 @@ export default function Dashboard() {
     <Layout>
       <div className="space-y-8">
         <div>
-          <h2 className="text-3xl font-bold font-display tracking-tight">Dashboard</h2>
-          <p className="text-muted-foreground">Overview of your financial health</p>
+          <h2 className="text-3xl font-bold font-display tracking-tight">Dasbor</h2>
+          <p className="text-muted-foreground">Ringkasan kesehatan keuangan Anda</p>
         </div>
 
         {/* Stats Grid */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatCard
-            title="Total Balance"
-            value={`$${stats?.balance.toLocaleString()}`}
+            title="Saldo Kas"
+            value={formatCurrency(stats?.balance || 0)}
             icon={<DollarSign className="w-4 h-4 text-primary" />}
             className="bg-gradient-to-br from-primary/5 to-transparent border-primary/20"
           />
           <StatCard
-            title="Total Income"
-            value={`$${stats?.totalIncome.toLocaleString()}`}
+            title="Pemasukan"
+            value={formatCurrency(stats?.totalIncome || 0)}
             icon={<TrendingUp className="w-4 h-4 text-emerald-500" />}
             trend="+12%"
             trendUp={true}
-            description="vs last month"
+            description="vs bulan lalu"
           />
           <StatCard
-            title="Total Expenses"
-            value={`$${stats?.totalExpenses.toLocaleString()}`}
+            title="Pengeluaran"
+            value={formatCurrency(stats?.totalExpenses || 0)}
             icon={<TrendingDown className="w-4 h-4 text-rose-500" />}
             trend="-4%"
-            trendUp={true} // confusing naming, but here trendUp=true means green color (good). Expenses down is good.
-            description="vs last month"
+            trendUp={true} 
+            description="vs bulan lalu"
           />
           <StatCard
-            title="Savings Rate"
+            title="Tingkat Tabungan"
             value={`${stats?.totalIncome ? Math.round(((stats.totalIncome - stats.totalExpenses) / stats.totalIncome) * 100) : 0}%`}
             icon={<Activity className="w-4 h-4 text-purple-500" />}
-            description="of total income"
+            description="dari total pemasukan"
           />
         </div>
 
@@ -65,7 +65,7 @@ export default function Dashboard() {
           {/* Main Chart */}
           <Card className="md:col-span-4 border-border/50 shadow-sm">
             <CardHeader>
-              <CardTitle>Cash Flow Trend</CardTitle>
+              <CardTitle>Tren Arus Kas</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
@@ -94,10 +94,11 @@ export default function Dashboard() {
                       fontSize={12} 
                       tickLine={false} 
                       axisLine={false} 
-                      tickFormatter={(value) => `$${value}`} 
+                      tickFormatter={(value) => formatCurrency(value)} 
                     />
                     <Tooltip 
                       contentStyle={{ backgroundColor: "hsl(var(--card))", borderRadius: "8px", border: "1px solid hsl(var(--border))" }}
+                      formatter={(value) => formatCurrency(Number(value))}
                     />
                     <Area 
                       type="monotone" 
@@ -106,6 +107,7 @@ export default function Dashboard() {
                       fillOpacity={1} 
                       fill="url(#colorIncome)" 
                       strokeWidth={2}
+                      name="Pemasukan"
                     />
                     <Area 
                       type="monotone" 
@@ -114,6 +116,7 @@ export default function Dashboard() {
                       fillOpacity={1} 
                       fill="url(#colorExpense)" 
                       strokeWidth={2}
+                      name="Pengeluaran"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -124,7 +127,7 @@ export default function Dashboard() {
           {/* Recent Transactions */}
           <Card className="md:col-span-3 border-border/50 shadow-sm flex flex-col">
             <CardHeader>
-              <CardTitle>Recent Transactions</CardTitle>
+              <CardTitle>Transaksi Terakhir</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto pr-2">
               <div className="space-y-6">
@@ -140,7 +143,7 @@ export default function Dashboard() {
                       <div>
                         <p className="text-sm font-medium leading-none">{transaction.description}</p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          {format(new Date(transaction.date), 'MMM dd, yyyy')}
+                          {format(new Date(transaction.date), 'dd MMM yyyy')}
                         </p>
                       </div>
                     </div>
@@ -148,12 +151,12 @@ export default function Dashboard() {
                       "font-semibold", 
                       transaction.category?.type === 'income' ? 'text-emerald-600' : 'text-rose-600'
                     )}>
-                      {transaction.category?.type === 'income' ? '+' : '-'}${Number(transaction.amount).toFixed(2)}
+                      {transaction.category?.type === 'income' ? '+' : '-'}{formatCurrency(transaction.amount)}
                     </div>
                   </div>
                 ))}
                 {(!recentTransactions || recentTransactions.length === 0) && (
-                  <div className="text-center text-muted-foreground py-8">No transactions yet</div>
+                  <div className="text-center text-muted-foreground py-8">Belum ada transaksi</div>
                 )}
               </div>
             </CardContent>

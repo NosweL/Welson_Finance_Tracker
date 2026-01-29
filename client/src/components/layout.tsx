@@ -20,10 +20,10 @@ interface LayoutProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/transactions", label: "Transactions", icon: Receipt },
-  { href: "/categories", label: "Budget & Categories", icon: PieChart },
-  { href: "/reports", label: "Reports", icon: FileBarChart },
+  { href: "/dashboard", label: "Dasbor", icon: LayoutDashboard },
+  { href: "/transactions", label: "Transaksi", icon: Receipt },
+  { href: "/categories", label: "Kategori & Anggaran", icon: PieChart },
+  { href: "/reports", label: "Laporan", icon: FileBarChart },
 ];
 
 export function Layout({ children }: LayoutProps) {
@@ -38,8 +38,8 @@ export function Layout({ children }: LayoutProps) {
             <Wallet className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-bold font-display tracking-tight">FinTrack</h1>
-            <p className="text-xs text-muted-foreground">Personal Finance</p>
+            <h1 className="text-xl font-bold font-display tracking-tight">Welson Finance</h1>
+            <p className="text-xs text-muted-foreground">Keuangan Pribadi</p>
           </div>
         </div>
       </div>
@@ -78,7 +78,7 @@ export function Layout({ children }: LayoutProps) {
           onClick={() => logout()}
         >
           <LogOut className="w-4 h-4" />
-          Sign Out
+          Keluar
         </Button>
       </div>
     </div>
@@ -97,7 +97,7 @@ export function Layout({ children }: LayoutProps) {
           <div className="p-1.5 bg-primary/10 rounded-lg">
             <Wallet className="w-5 h-5 text-primary" />
           </div>
-          <span className="font-bold font-display">FinTrack</span>
+          <span className="font-bold font-display">Welson Finance</span>
         </div>
         <Sheet>
           <SheetTrigger asChild>

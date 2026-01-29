@@ -30,18 +30,18 @@ export default function Categories() {
       <div className="space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-3xl font-bold font-display tracking-tight">Categories & Budgets</h2>
-            <p className="text-muted-foreground">Manage spending limits and organized groups</p>
+            <h2 className="text-3xl font-bold font-display tracking-tight">Kategori & Anggaran</h2>
+            <p className="text-muted-foreground">Kelola batas pengeluaran dan grup terorganisir</p>
           </div>
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <DialogTrigger asChild>
               <Button className="shadow-lg shadow-primary/25">
-                <Plus className="w-4 h-4 mr-2" /> Add Category
+                <Plus className="w-4 h-4 mr-2" /> Tambah Kategori
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add Category</DialogTitle>
+                <DialogTitle>Tambah Kategori</DialogTitle>
               </DialogHeader>
               <CategoryForm onSuccess={() => setIsCreateOpen(false)} />
             </DialogContent>
