@@ -186,11 +186,21 @@ export class DatabaseStorage implements IStorage {
       .map(([month, data]) => ({ month, ...data }))
       .slice(-6);
 
-    const predictionValue = totalExpenses * 1.05;
+    // AI Insight logic: Simple rule-based "AI"
+    const avgMonthlyExpense = monthlyTrend.length > 0 
+      ? monthlyTrend.reduce((acc, curr) => acc + curr.expense, 0) / monthlyTrend.length 
+      : totalExpenses;
+    
+    const predictionValue = avgMonthlyExpense * 1.1; // Predict 10% increase or based on avg
+    
     const spendingInsights = {
-      prediction: `Estimasi pengeluaran bulan depan: Rp ${predictionValue.toLocaleString('id-ID')}`,
-      advice: totalExpenses > totalIncome ? "Pengeluaran Anda melebihi pemasukan. Pertimbangkan untuk berhemat." : "Keuangan Anda dalam kondisi sehat.",
-      alert: totalExpenses > totalIncome
+      prediction: `Estimasi pengeluaran bulan depan: Rp ${Math.round(predictionValue).toLocaleString('id-ID')}`,
+      advice: totalExpenses > totalIncome 
+        ? "Waspada! Pengeluaran Anda bulan ini melebihi pemasukan. Kurangi pengeluaran non-esensial." 
+        : totalExpenses > (totalIncome * 0.8)
+        ? "Peringatan: Pengeluaran Anda sudah mencapai 80% dari pemasukan. Tetap pantau anggaran Anda."
+        : "Luar biasa! Pengeluaran Anda terkendali dengan baik. Anda memiliki ruang untuk menabung lebih banyak.",
+      alert: totalExpenses > (totalIncome * 0.8)
     };
 
     return {
