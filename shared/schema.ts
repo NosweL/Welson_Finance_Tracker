@@ -5,6 +5,7 @@ import { relations } from "drizzle-orm";
 
 // Import Auth Models
 export * from "./models/auth";
+export * from "./models/chat";
 
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),

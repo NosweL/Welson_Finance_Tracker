@@ -12,6 +12,7 @@ import { formatCurrency, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TransactionForm } from "@/components/transaction-form";
+import { AIAssistant } from "@/components/ai-assistant";
 
 export default function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -87,68 +88,6 @@ export default function Dashboard() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-7">
-          {/* Main Chart */}
-          <Card className="md:col-span-4 border-border/50 shadow-sm">
-            <CardHeader>
-              <CardTitle>Tren Arus Kas</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={stats?.monthlyTrend}>
-                    <defs>
-                      <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--success))" stopOpacity={0.1}/>
-                        <stop offset="95%" stopColor="hsl(var(--success))" stopOpacity={0}/>
-                      </linearGradient>
-                      <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--destructive))" stopOpacity={0.1}/>
-                        <stop offset="95%" stopColor="hsl(var(--destructive))" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                    <XAxis 
-                      dataKey="month" 
-                      stroke="hsl(var(--muted-foreground))" 
-                      fontSize={12} 
-                      tickLine={false} 
-                      axisLine={false} 
-                    />
-                    <YAxis 
-                      stroke="hsl(var(--muted-foreground))" 
-                      fontSize={12} 
-                      tickLine={false} 
-                      axisLine={false} 
-                      tickFormatter={(value) => `Rp${value/1000}rb`} 
-                    />
-                    <Tooltip 
-                      contentStyle={{ backgroundColor: "hsl(var(--card))", borderRadius: "8px", border: "1px solid hsl(var(--border))" }}
-                      formatter={(value) => formatCurrency(Number(value))}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="income" 
-                      stroke="hsl(var(--success))" 
-                      fillOpacity={1} 
-                      fill="url(#colorIncome)" 
-                      strokeWidth={2}
-                      name="Pemasukan"
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="expense" 
-                      stroke="hsl(var(--destructive))" 
-                      fillOpacity={1} 
-                      fill="url(#colorExpense)" 
-                      strokeWidth={2}
-                      name="Pengeluaran"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Recent Transactions */}
           <Card className="md:col-span-3 border-border/50 shadow-sm flex flex-col">
             <CardHeader>
@@ -186,6 +125,72 @@ export default function Dashboard() {
               </div>
             </CardContent>
           </Card>
+
+          {/* AI Assistant */}
+          <div className="md:col-span-4 space-y-4">
+            <AIAssistant />
+            {/* Main Chart */}
+            <Card className="border-border/50 shadow-sm">
+              <CardHeader>
+                <CardTitle>Tren Arus Kas</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[250px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={stats?.monthlyTrend}>
+                      <defs>
+                        <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="hsl(var(--success))" stopOpacity={0.1}/>
+                          <stop offset="95%" stopColor="hsl(var(--success))" stopOpacity={0}/>
+                        </linearGradient>
+                        <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="hsl(var(--destructive))" stopOpacity={0.1}/>
+                          <stop offset="95%" stopColor="hsl(var(--destructive))" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                      <XAxis 
+                        dataKey="month" 
+                        stroke="hsl(var(--muted-foreground))" 
+                        fontSize={12} 
+                        tickLine={false} 
+                        axisLine={false} 
+                      />
+                      <YAxis 
+                        stroke="hsl(var(--muted-foreground))" 
+                        fontSize={12} 
+                        tickLine={false} 
+                        axisLine={false} 
+                        tickFormatter={(value) => `Rp${value/1000}rb`} 
+                      />
+                      <Tooltip 
+                        contentStyle={{ backgroundColor: "hsl(var(--card))", borderRadius: "8px", border: "1px solid hsl(var(--border))" }}
+                        formatter={(value) => formatCurrency(Number(value))}
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="income" 
+                        stroke="hsl(var(--success))" 
+                        fillOpacity={1} 
+                        fill="url(#colorIncome)" 
+                        strokeWidth={2}
+                        name="Pemasukan"
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="expense" 
+                        stroke="hsl(var(--destructive))" 
+                        fillOpacity={1} 
+                        fill="url(#colorExpense)" 
+                        strokeWidth={2}
+                        name="Pengeluaran"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </Layout>

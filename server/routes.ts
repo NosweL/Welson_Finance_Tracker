@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { registerAudioRoutes } from "./replit_integrations/audio";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -12,6 +13,9 @@ export async function registerRoutes(
   // Setup Authentication
   await setupAuth(app);
   registerAuthRoutes(app);
+
+  // Register AI Audio Routes
+  registerAudioRoutes(app);
 
   // Categories Routes
   app.get(api.categories.list.path, isAuthenticated, async (req: any, res) => {
