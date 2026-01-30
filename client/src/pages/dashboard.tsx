@@ -12,7 +12,7 @@ import { formatCurrency, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TransactionForm } from "@/components/transaction-form";
-import { AIAssistant } from "@/components/ai-assistant";
+import { AIChatbox } from "@/components/ai-chatbox";
 
 export default function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -126,9 +126,9 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* AI Assistant */}
+          {/* AI Chatbox */}
           <div className="md:col-span-4 space-y-4">
-            <AIAssistant />
+            <AIChatbox />
             {/* Main Chart */}
             <Card className="border-border/50 shadow-sm">
               <CardHeader>

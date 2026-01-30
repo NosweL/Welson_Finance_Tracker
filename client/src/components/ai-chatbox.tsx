@@ -1,0 +1,152 @@
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { BrainCircuit, Send, Loader2, User, Bot, Paperclip, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+
+interface Message {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export function AIChatbox() {
+  const { user } = useAuth();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const handleSend = async () => {
+    if (!input.trim() || isLoading) return;
+
+    const userMessage: Message = { role: "user", content: input };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setIsLoading(true);
+
+    try {
+      // In a real app, we'd use a conversation ID. Using 1 as default.
+      const response = await fetch("/api/conversations/1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: input }),
+      });
+
+      if (!response.ok) throw new Error("Gagal mengirim pesan");
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let assistantContent = "";
+
+      setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
+
+      while (reader) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split("\n");
+        
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.content) {
+                assistantContent += data.content;
+                setMessages((prev) => {
+                  const newMessages = [...prev];
+                  newMessages[newMessages.length - 1].content = assistantContent;
+                  return newMessages;
+                });
+              }
+            } catch (e) {
+              // Ignore parse errors for incomplete chunks
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error(error);
+      setMessages((prev) => [...prev, { role: "assistant", content: "Maaf, terjadi kesalahan saat memproses permintaan Anda." }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Card className="flex flex-col h-[500px] border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3 border-b bg-background/50">
+        <CardTitle className="text-sm font-medium flex items-center gap-2">
+          <BrainCircuit className="w-4 h-4 text-primary" />
+          Penasihat Keuangan Welson
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
+        <div 
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto p-4 space-y-4"
+        >
+          {messages.length === 0 && (
+            <div className="text-center text-muted-foreground py-8">
+              <p className="text-sm italic">Halo, saya adalah penasihat keuangan pribadi Anda.</p>
+              <p className="text-xs mt-2">Tanyakan apa saja tentang pengeluaran, anggaran, atau tips menabung.</p>
+            </div>
+          )}
+          {messages.map((msg, i) => (
+            <div
+              key={i}
+              className={cn(
+                "flex gap-3 max-w-[85%]",
+                msg.role === "user" ? "ml-auto flex-row-reverse" : "mr-auto"
+              )}
+            >
+              <div className={cn(
+                "w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm",
+                msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              )}>
+                {msg.role === "user" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+              </div>
+              <div className={cn(
+                "p-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap",
+                msg.role === "user" 
+                  ? "bg-primary text-primary-foreground rounded-tr-none" 
+                  : "bg-background border rounded-tl-none"
+              )}>
+                {msg.content || (isLoading && i === messages.length - 1 ? <Loader2 className="w-4 h-4 animate-spin" /> : null)}
+              </div>
+            </div>
+          ))}
+        </div>
+        
+        <div className="p-3 border-t bg-background/50 flex gap-2 items-center">
+          <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-primary">
+            <Paperclip className="w-5 h-5" />
+          </Button>
+          <Input 
+            placeholder="Ketik pertanyaan Anda..." 
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            className="flex-1 bg-background border-none focus-visible:ring-1 focus-visible:ring-primary/20"
+          />
+          <Button 
+            size="icon" 
+            onClick={handleSend} 
+            disabled={!input.trim() || isLoading}
+            className="shrink-0 rounded-full"
+          >
+            <Send className="w-4 h-4" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

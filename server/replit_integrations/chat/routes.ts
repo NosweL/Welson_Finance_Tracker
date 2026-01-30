@@ -83,7 +83,10 @@ export function registerChatRoutes(app: Express): void {
       // Stream response from OpenAI
       const stream = await openai.chat.completions.create({
         model: "gpt-5.1",
-        messages: chatMessages,
+        messages: [
+          { role: "system", content: "Anda adalah Welson Finance Advisor, asisten keuangan pribadi yang profesional, ramah, dan membantu. Gunakan Bahasa Indonesia. Berikan saran keuangan berdasarkan data yang ada jika memungkinkan. Fokus pada penghematan, investasi, dan pengelolaan anggaran yang bijak." },
+          ...chatMessages
+        ],
         stream: true,
         max_completion_tokens: 2048,
       });
