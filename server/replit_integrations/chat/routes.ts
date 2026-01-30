@@ -68,8 +68,31 @@ export function registerChatRoutes(app: Express): void {
       // Save user message
       await chatStorage.createMessage(conversationId, "user", content);
 
-      // Get conversation history for context
+      // 4. Get conversation history for context
       const messages = await chatStorage.getMessagesByConversation(conversationId);
+      
+      // Fetch user data for better financial advice
+      let financialContext = "";
+      try {
+        const userId = (req as any).user?.claims?.sub;
+        if (userId) {
+          const [stats, categories, transactions] = await Promise.all([
+            require("../../storage").storage.getStats(userId),
+            require("../../storage").storage.getCategories(userId),
+            require("../../storage").storage.getTransactions(userId)
+          ]);
+          
+          financialContext = `\n\nData Keuangan Pengguna saat ini:
+- Saldo: Rp${stats.balance.toLocaleString('id-ID')}
+- Total Pemasukan: Rp${stats.totalIncome.toLocaleString('id-ID')}
+- Total Pengeluaran: Rp${stats.totalExpenses.toLocaleString('id-ID')}
+- Kategori: ${categories.map((c: any) => c.name).join(", ")}
+- Transaksi Terakhir: ${transactions.slice(0, 3).map((t: any) => `${t.description} (Rp${Number(t.amount).toLocaleString('id-ID')})`).join(", ")}`;
+        }
+      } catch (err) {
+        console.error("Error fetching financial context for AI:", err);
+      }
+
       const chatMessages = messages.map((m) => ({
         role: m.role as "user" | "assistant",
         content: m.content,
@@ -84,7 +107,11 @@ export function registerChatRoutes(app: Express): void {
       const stream = await openai.chat.completions.create({
         model: "gpt-5.1",
         messages: [
-          { role: "system", content: "Anda adalah Welson Finance Advisor, asisten keuangan pribadi yang profesional, ramah, dan membantu. Gunakan Bahasa Indonesia. Berikan saran keuangan berdasarkan data yang ada jika memungkinkan. Fokus pada penghematan, investasi, dan pengelolaan anggaran yang bijak." },
+          { 
+            role: "system", 
+            content: `Anda adalah Welson Finance Advisor, asisten keuangan pribadi yang profesional, ramah, dan membantu. Gunakan Bahasa Indonesia.
+Berikan saran keuangan berdasarkan data riil pengguna yang disediakan di bawah ini. Fokus pada penghematan, investasi, dan pengelolaan anggaran yang bijak.${financialContext}` 
+          },
           ...chatMessages
         ],
         stream: true,
