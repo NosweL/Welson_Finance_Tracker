@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import OpenAI from "openai";
 import { chatStorage } from "./storage";
+import { storage } from "../../storage";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -77,9 +78,9 @@ export function registerChatRoutes(app: Express): void {
         const userId = (req as any).user?.claims?.sub;
         if (userId) {
           const [stats, categories, transactions] = await Promise.all([
-            require("../../storage").storage.getStats(userId),
-            require("../../storage").storage.getCategories(userId),
-            require("../../storage").storage.getTransactions(userId)
+            storage.getStats(userId),
+            storage.getCategories(userId),
+            storage.getTransactions(userId)
           ]);
           
           financialContext = `\n\nData Keuangan Pengguna saat ini:
