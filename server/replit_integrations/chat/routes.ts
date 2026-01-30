@@ -74,8 +74,9 @@ export function registerChatRoutes(app: Express): void {
       
       // Fetch user data for better financial advice
       let financialContext = "";
+      let userId = "";
       try {
-        const userId = (req as any).user?.claims?.sub;
+        userId = (req as any).user?.claims?.sub;
         if (userId) {
           const [stats, categories, transactions] = await Promise.all([
             storage.getStats(userId),
@@ -87,12 +88,42 @@ export function registerChatRoutes(app: Express): void {
 - Saldo: Rp${stats.balance.toLocaleString('id-ID')}
 - Total Pemasukan: Rp${stats.totalIncome.toLocaleString('id-ID')}
 - Total Pengeluaran: Rp${stats.totalExpenses.toLocaleString('id-ID')}
-- Kategori: ${categories.map((c: any) => c.name).join(", ")}
+- Kategori (ID - Nama - Tipe): ${categories.map((c: any) => `${c.id} - ${c.name} - ${c.type}`).join(", ")}
 - Daftar Transaksi Lengkap:
 ${transactions.map((t: any) => `- ${t.date}: ${t.description} (${t.category?.name || 'Tanpa Kategori'}) - Rp${Number(t.amount).toLocaleString('id-ID')}`).join("\n")}`;
         }
       } catch (err) {
         console.error("Error fetching financial context for AI:", err);
+      }
+
+      // Check for confirmation intent
+      const lastMessage = content.toLowerCase();
+      if (lastMessage.includes("konfirmasi") || lastMessage.includes("confirm") || lastMessage.includes("ya, catat")) {
+        // Try to find the last pending transaction in the messages
+        const lastAssistantMsg = messages.filter(m => m.role === "assistant").pop();
+        if (lastAssistantMsg && lastAssistantMsg.content.includes("DETAIL TRANSAKSI PENDING")) {
+          try {
+            const dataMatch = lastAssistantMsg.content.match(/JSON_DATA: (\{.*\})/);
+            if (dataMatch) {
+              const txData = JSON.parse(dataMatch[1]);
+              await storage.createTransaction({
+                ...txData,
+                userId,
+                date: new Date(txData.date)
+              });
+              
+              const successMsg = `Selesai! Transaksi "${txData.description}" sebesar Rp${Number(txData.amount).toLocaleString('id-ID')} telah berhasil dicatat ke database.`;
+              await chatStorage.createMessage(conversationId, "assistant", successMsg);
+              
+              res.setHeader("Content-Type", "text/event-stream");
+              res.write(`data: ${JSON.stringify({ content: successMsg })}\n\n`);
+              res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+              return res.end();
+            }
+          } catch (e) {
+            console.error("Error parsing/saving confirmed transaction:", e);
+          }
+        }
       }
 
       const chatMessages = messages.map((m) => ({
@@ -112,7 +143,17 @@ ${transactions.map((t: any) => `- ${t.date}: ${t.description} (${t.category?.nam
           { 
             role: "system", 
             content: `Anda adalah Welson Finance Advisor, asisten keuangan pribadi yang profesional, ramah, dan membantu. Gunakan Bahasa Indonesia.
-Berikan saran keuangan berdasarkan data riil pengguna yang disediakan di bawah ini. Fokus pada penghematan, investasi, dan pengelolaan anggaran yang bijak.${financialContext}` 
+Berikan saran keuangan berdasarkan data riil pengguna yang disediakan di bawah ini. Fokus pada penghematan, investasi, dan pengelolaan anggaran yang bijak.
+
+FITUR PENCATATAN TRANSAKSI:
+Jika pengguna ingin mencatat transaksi (misal: "catat pengeluaran makan 50rb"), Anda HARUS:
+1. Identifikasi jumlah, deskripsi, dan kategori (pilih dari ID kategori yang tersedia).
+2. Tampilkan ringkasan detail transaksi dalam format yang jelas untuk dikonfirmasi pengguna.
+3. Tambahkan teks "DETAIL TRANSAKSI PENDING" dan data JSON di akhir jawaban Anda dengan format: JSON_DATA: {"description": "...", "amount": 123, "categoryId": id, "date": "YYYY-MM-DD"}
+4. Minta pengguna untuk mengetik "Konfirmasi" atau "Ya, catat" untuk menyimpan transaksi tersebut.
+JANGAN langsung mencatat transaksi ke database. Selalu gunakan alur konfirmasi ini.
+
+${financialContext}` 
           },
           ...chatMessages
         ],
