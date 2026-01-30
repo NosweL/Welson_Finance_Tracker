@@ -89,8 +89,8 @@ export function registerChatRoutes(app: Express): void {
 - Total Pemasukan: Rp${stats.totalIncome.toLocaleString('id-ID')}
 - Total Pengeluaran: Rp${stats.totalExpenses.toLocaleString('id-ID')}
 - Kategori (ID - Nama - Tipe): ${categories.map((c: any) => `${c.id} - ${c.name} - ${c.type}`).join(", ")}
-- Daftar Transaksi Lengkap:
-${transactions.map((t: any) => `- ${t.date}: ${t.description} (${t.category?.name || 'Tanpa Kategori'}) - Rp${Number(t.amount).toLocaleString('id-ID')}`).join("\n")}`;
+- Transaksi Terakhir (hanya untuk referensi):
+${transactions.slice(0, 10).map((t: any) => `- ${t.date}: ${t.description} (${t.category?.name || 'Tanpa Kategori'}) - Rp${Number(t.amount).toLocaleString('id-ID')}`).join("\n")}`;
         }
       } catch (err) {
         console.error("Error fetching financial context for AI:", err);
