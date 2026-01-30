@@ -38,7 +38,9 @@ export function Layout({ children }: LayoutProps) {
             <Wallet className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-bold font-display tracking-tight">Welson Finance</h1>
+            <h1 className="text-xl font-bold font-display tracking-tight">
+              Welson Finance Tracker
+            </h1>
             <p className="text-xs text-muted-foreground">Keuangan Pribadi</p>
           </div>
         </div>
@@ -48,13 +50,24 @@ export function Layout({ children }: LayoutProps) {
         {NAV_ITEMS.map((item) => {
           const isActive = location === item.href;
           return (
-            <Link key={item.href} href={item.href} className={cn(
-              "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
-              isActive 
-                ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25" 
-                : "text-muted-foreground hover:bg-accent hover:text-foreground"
-            )}>
-              <item.icon className={cn("w-5 h-5", isActive ? "text-primary-foreground" : "text-muted-foreground")} />
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
+                isActive
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              <item.icon
+                className={cn(
+                  "w-5 h-5",
+                  isActive
+                    ? "text-primary-foreground"
+                    : "text-muted-foreground",
+                )}
+              />
               {item.label}
             </Link>
           );
@@ -65,15 +78,19 @@ export function Layout({ children }: LayoutProps) {
         <div className="flex items-center gap-3 px-4 py-3 mb-2">
           <Avatar className="w-8 h-8 border border-border">
             <AvatarImage src={user?.profileImageUrl} />
-            <AvatarFallback>{user?.firstName?.[0] || 'U'}</AvatarFallback>
+            <AvatarFallback>{user?.firstName?.[0] || "U"}</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{user?.firstName} {user?.lastName}</p>
-            <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+            <p className="text-sm font-medium truncate">
+              {user?.firstName} {user?.lastName}
+            </p>
+            <p className="text-xs text-muted-foreground truncate">
+              {user?.email}
+            </p>
           </div>
         </div>
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/20"
           onClick={() => logout()}
         >

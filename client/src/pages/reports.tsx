@@ -10,6 +10,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 import { format } from "date-fns";
+import { formatCurrency } from "@/lib/utils";
 
 export default function Reports() {
   const { data: transactions } = useTransactions();
