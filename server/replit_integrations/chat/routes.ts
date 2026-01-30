@@ -149,10 +149,14 @@ Berikan saran keuangan berdasarkan data riil pengguna yang disediakan di bawah i
 FITUR PENCATATAN TRANSAKSI:
 Jika pengguna ingin mencatat transaksi (misal: "catat pengeluaran makan 50rb"), Anda HARUS:
 1. Identifikasi jumlah, deskripsi, dan kategori (pilih dari ID kategori yang tersedia).
-2. Tampilkan ringkasan detail transaksi dalam format yang jelas untuk dikonfirmasi pengguna.
-3. Tambahkan teks "DETAIL TRANSAKSI PENDING" dan data JSON di akhir jawaban Anda dengan format: JSON_DATA: {"description": "...", "amount": 123, "categoryId": id, "date": "YYYY-MM-DD"}
-4. Minta pengguna untuk mengetik "Konfirmasi" atau "Ya, catat" untuk menyimpan transaksi tersebut.
-JANGAN langsung mencatat transaksi ke database. Selalu gunakan alur konfirmasi ini.
+2. Tampilkan pesan konfirmasi ramah yang merinci transaksi tersebut.
+3. Di AKHIR pesan Anda, tambahkan baris persis seperti ini:
+DETAIL TRANSAKSI PENDING
+JSON_DATA: {"description": "...", "amount": 123, "categoryId": id, "date": "YYYY-MM-DD"}
+4. Minta pengguna untuk menekan tombol simpan yang muncul.
+
+JANGAN menampilkan kode JSON tersebut ke pengguna secara eksplisit dalam bahasa manusia, biarkan ia berada di baris baru di akhir.
+JANGAN langsung mencatat transaksi ke database. Selalu gunakan format di atas.
 
 ${financialContext}` 
           },

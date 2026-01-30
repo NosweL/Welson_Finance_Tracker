@@ -121,17 +121,24 @@ export function AIChatbox() {
                 
                 // Extract JSON_DATA if present
                 let metadata = undefined;
-                const jsonMatch = assistantContent.match(/JSON_DATA: (\{.*\})/);
+                const jsonMatch = assistantContent.match(/JSON_DATA:\s*(\{.*\})/);
                 if (jsonMatch) {
                   try {
                     metadata = { pendingTransaction: JSON.parse(jsonMatch[1]) };
-                  } catch (e) {}
+                  } catch (e) {
+                    console.error("Failed to parse metadata JSON:", e);
+                  }
                 }
 
                 setMessages((prev) => {
                   const newMessages = [...prev];
                   const lastIdx = newMessages.length - 1;
-                  newMessages[lastIdx].content = assistantContent.replace(/JSON_DATA: \{.*\}|DETAIL TRANSAKSI PENDING/g, "").trim();
+                  // Remove the technical metadata from display content
+                  const cleanContent = assistantContent
+                    .replace(/JSON_DATA:\s*\{.*\}|DETAIL TRANSAKSI PENDING/g, "")
+                    .trim();
+                  
+                  newMessages[lastIdx].content = cleanContent;
                   newMessages[lastIdx].metadata = metadata;
                   return newMessages;
                 });
