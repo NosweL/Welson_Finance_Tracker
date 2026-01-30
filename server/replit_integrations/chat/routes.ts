@@ -98,7 +98,8 @@ ${transactions.map((t: any) => `- ${t.date}: ${t.description} (${t.category?.nam
 
       // Check for confirmation intent
       const lastMessage = content.toLowerCase();
-      if (lastMessage.includes("konfirmasi") || lastMessage.includes("confirm") || lastMessage.includes("ya, catat")) {
+      const confirmationKeywords = ["konfirmasi", "confirm", "ya", "sip", "oke", "setuju", "catat"];
+      if (confirmationKeywords.some(keyword => lastMessage.includes(keyword))) {
         // Try to find the last pending transaction in the messages
         const lastAssistantMsg = messages.filter(m => m.role === "assistant").pop();
         if (lastAssistantMsg && lastAssistantMsg.content.includes("DETAIL TRANSAKSI PENDING")) {
