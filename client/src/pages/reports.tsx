@@ -22,25 +22,25 @@ export default function Reports() {
     
     // Header
     doc.setFontSize(20);
-    doc.text("Financial Report", 14, 22);
+    doc.text("Laporan Keuangan", 14, 22);
     doc.setFontSize(10);
-    doc.text(`Generated on ${format(new Date(), "PPP")}`, 14, 30);
+    doc.text(`Dibuat pada ${format(new Date(), "PPP")}`, 14, 30);
 
     // Summary
     if (stats) {
-      doc.text(`Total Income: $${stats.totalIncome}`, 14, 40);
-      doc.text(`Total Expenses: $${stats.totalExpenses}`, 14, 46);
-      doc.text(`Net Balance: $${stats.balance}`, 14, 52);
+      doc.text(`Total Pemasukan: ${formatCurrency(stats.totalIncome)}`, 14, 40);
+      doc.text(`Total Pengeluaran: ${formatCurrency(stats.totalExpenses)}`, 14, 46);
+      doc.text(`Saldo Bersih: ${formatCurrency(stats.balance)}`, 14, 52);
     }
 
     // Table
-    const tableColumn = ["Date", "Description", "Category", "Type", "Amount"];
+    const tableColumn = ["Tanggal", "Deskripsi", "Kategori", "Tipe", "Jumlah"];
     const tableRows = transactions.map(t => [
       format(new Date(t.date), "yyyy-MM-dd"),
       t.description,
-      t.category?.name || "Uncategorized",
-      t.category?.type || "-",
-      `$${Number(t.amount).toFixed(2)}`
+      t.category?.name || "Tanpa Kategori",
+      t.category?.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+      formatCurrency(t.amount)
     ]);
 
     autoTable(doc, {
@@ -49,7 +49,7 @@ export default function Reports() {
       startY: 60,
     });
 
-    doc.save("financial-report.pdf");
+    doc.save("laporan-keuangan.pdf");
   };
 
   const exportExcel = () => {
@@ -57,16 +57,16 @@ export default function Reports() {
 
     const worksheet = XLSX.utils.json_to_sheet(
       transactions.map(t => ({
-        Date: format(new Date(t.date), "yyyy-MM-dd"),
-        Description: t.description,
-        Category: t.category?.name || "Uncategorized",
-        Type: t.category?.type,
-        Amount: Number(t.amount)
+        Tanggal: format(new Date(t.date), "yyyy-MM-dd"),
+        Deskripsi: t.description,
+        Kategori: t.category?.name || "Tanpa Kategori",
+        Tipe: t.category?.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+        Jumlah: Number(t.amount)
       }))
     );
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Transactions");
-    XLSX.writeFile(workbook, "financial-report.xlsx");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Transaksi");
+    XLSX.writeFile(workbook, "laporan-keuangan.xlsx");
   };
 
   return (
@@ -74,15 +74,15 @@ export default function Reports() {
       <div className="space-y-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold font-display tracking-tight">Reports</h2>
-            <p className="text-muted-foreground">Export your data and visualize breakdown</p>
+            <h2 className="text-3xl font-bold font-display tracking-tight">Laporan</h2>
+            <p className="text-muted-foreground">Ekspor data Anda dan visualisasikan rinciannya</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={exportExcel}>
               <FileSpreadsheet className="w-4 h-4 mr-2" /> Excel
             </Button>
             <Button onClick={exportPDF} className="shadow-lg shadow-primary/25">
-              <FileText className="w-4 h-4 mr-2" /> PDF Report
+              <FileText className="w-4 h-4 mr-2" /> Laporan PDF
             </Button>
           </div>
         </div>
@@ -90,7 +90,7 @@ export default function Reports() {
         <div className="grid gap-6 md:grid-cols-2">
           <Card className="border-border/50 shadow-sm">
             <CardHeader>
-              <CardTitle>Expense Breakdown</CardTitle>
+              <CardTitle>Rincian Pengeluaran</CardTitle>
             </CardHeader>
             <CardContent className="h-[400px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -109,7 +109,7 @@ export default function Reports() {
                     ))}
                   </Pie>
                   <Tooltip 
-                     formatter={(value: number) => `$${value.toFixed(2)}`}
+                     formatter={(value: number) => formatCurrency(value)}
                      contentStyle={{ backgroundColor: "hsl(var(--card))", borderRadius: "8px" }}
                   />
                   <Legend />
@@ -120,36 +120,36 @@ export default function Reports() {
 
           <Card className="border-border/50 shadow-sm">
             <CardHeader>
-              <CardTitle>Summary</CardTitle>
+              <CardTitle>Ringkasan</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
                 <div className="p-4 bg-muted/50 rounded-xl">
-                  <h4 className="text-sm font-medium text-muted-foreground mb-1">Net Balance</h4>
+                  <h4 className="text-sm font-medium text-muted-foreground mb-1">Saldo Bersih</h4>
                   <p className="text-3xl font-bold font-display text-primary">
-                    ${stats?.balance.toLocaleString()}
+                    {formatCurrency(stats?.balance || 0)}
                   </p>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 bg-emerald-500/10 rounded-xl">
-                    <h4 className="text-sm font-medium text-emerald-600 mb-1">Total Income</h4>
+                    <h4 className="text-sm font-medium text-emerald-600 mb-1">Total Pemasukan</h4>
                     <p className="text-2xl font-bold text-emerald-700">
-                      ${stats?.totalIncome.toLocaleString()}
+                      {formatCurrency(stats?.totalIncome || 0)}
                     </p>
                   </div>
                   <div className="p-4 bg-rose-500/10 rounded-xl">
-                    <h4 className="text-sm font-medium text-rose-600 mb-1">Total Expense</h4>
+                    <h4 className="text-sm font-medium text-rose-600 mb-1">Total Pengeluaran</h4>
                     <p className="text-2xl font-bold text-rose-700">
-                      ${stats?.totalExpenses.toLocaleString()}
+                      {formatCurrency(stats?.totalExpenses || 0)}
                     </p>
                   </div>
                 </div>
 
                 <div className="text-sm text-muted-foreground pt-4 border-t border-border">
                   <p>
-                    Your reports include all transactions and category breakdowns. 
-                    Use the export buttons above to download detailed records for external analysis.
+                    Laporan Anda mencakup semua transaksi dan rincian kategori. 
+                    Gunakan tombol ekspor di atas untuk mengunduh catatan rinci untuk analisis eksternal.
                   </p>
                 </div>
               </div>

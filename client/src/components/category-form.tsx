@@ -56,9 +56,9 @@ export function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Category Name</FormLabel>
+              <FormLabel>Nama Kategori</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. Housing, Food, Salary..." {...field} />
+                <Input placeholder="contoh: Perumahan, Makanan, Gaji..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -71,16 +71,16 @@ export function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
             name="type"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Type</FormLabel>
+                <FormLabel>Tipe</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
+                      <SelectValue placeholder="Pilih tipe" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="expense">Expense</SelectItem>
-                    <SelectItem value="income">Income</SelectItem>
+                    <SelectItem value="expense">Pengeluaran</SelectItem>
+                    <SelectItem value="income">Pemasukan</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -93,7 +93,7 @@ export function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
             name="budgetLimit"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Monthly Budget</FormLabel>
+                <FormLabel>Anggaran Bulanan</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0.00" {...field} />
                 </FormControl>
@@ -108,7 +108,7 @@ export function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
           name="color"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Color</FormLabel>
+              <FormLabel>Warna</FormLabel>
               <div className="flex flex-wrap gap-2 mt-2">
                 {COLORS.map((color) => (
                   <button
@@ -128,9 +128,9 @@ export function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
         />
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="ghost" onClick={onSuccess}>Cancel</Button>
+          <Button type="button" variant="ghost" onClick={onSuccess}>Batal</Button>
           <Button type="submit" disabled={isLoading} className="min-w-[100px]">
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : (isEditing ? "Update" : "Create")}
+            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : (isEditing ? "Perbarui" : "Buat")}
           </Button>
         </div>
       </form>

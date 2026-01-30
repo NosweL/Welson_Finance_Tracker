@@ -84,18 +84,18 @@ export default function Categories() {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Category?</AlertDialogTitle>
+                            <AlertDialogTitle>Hapus Kategori?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This will also delete all transactions associated with this category.
+                              Ini juga akan menghapus semua transaksi yang terkait dengan kategori ini.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>Batal</AlertDialogCancel>
                             <AlertDialogAction 
                               onClick={() => deleteMutation.mutate(category.id)}
                               className="bg-destructive"
                             >
-                              Delete
+                              Hapus
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -104,13 +104,13 @@ export default function Categories() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold font-display tracking-tight">
-                      ${spent.toFixed(2)}
+                      {formatCurrency(spent)}
                     </div>
                     <div className="text-xs text-muted-foreground mb-4">
                       {category.type === 'expense' && limit > 0 ? (
-                        <>of ${limit.toLocaleString()} budget</>
+                        <>dari anggaran {formatCurrency(limit)}</>
                       ) : (
-                        <span className="capitalize">{category.type}</span>
+                        <span className="capitalize">{category.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</span>
                       )}
                     </div>
                     {category.type === 'expense' && limit > 0 && (
@@ -125,7 +125,7 @@ export default function Categories() {
                         {isOverBudget && (
                           <div className="flex items-center gap-1 text-xs text-rose-500 font-medium pt-1">
                             <AlertTriangle className="w-3 h-3" />
-                            Over budget by ${(spent - limit).toFixed(2)}
+                            Melebihi anggaran sebesar {formatCurrency(spent - limit)}
                           </div>
                         )}
                       </div>
@@ -141,7 +141,7 @@ export default function Categories() {
       <Dialog open={!!editingCategory} onOpenChange={(open) => !open && setEditingCategory(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Category</DialogTitle>
+            <DialogTitle>Ubah Kategori</DialogTitle>
           </DialogHeader>
           {editingCategory && (
             <CategoryForm 

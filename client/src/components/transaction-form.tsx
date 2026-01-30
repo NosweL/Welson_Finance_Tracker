@@ -56,9 +56,9 @@ export function TransactionForm({ initialData, categories, onSuccess }: Transact
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>Deskripsi</FormLabel>
               <FormControl>
-                <Input placeholder="Grocery shopping, Rent, Salary..." {...field} />
+                <Input placeholder="Belanja bulanan, Sewa, Gaji..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -71,7 +71,7 @@ export function TransactionForm({ initialData, categories, onSuccess }: Transact
             name="amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Amount</FormLabel>
+                <FormLabel>Jumlah</FormLabel>
                 <FormControl>
                   <Input type="number" step="0.01" placeholder="0.00" {...field} />
                 </FormControl>
@@ -85,14 +85,14 @@ export function TransactionForm({ initialData, categories, onSuccess }: Transact
             name="categoryId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Category</FormLabel>
+                <FormLabel>Kategori</FormLabel>
                 <Select 
                   onValueChange={(val) => field.onChange(parseInt(val))} 
                   defaultValue={field.value ? String(field.value) : undefined}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select category" />
+                      <SelectValue placeholder="Pilih kategori" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -120,7 +120,7 @@ export function TransactionForm({ initialData, categories, onSuccess }: Transact
           name="date"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Date</FormLabel>
+              <FormLabel>Tanggal</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -134,7 +134,7 @@ export function TransactionForm({ initialData, categories, onSuccess }: Transact
                       {field.value ? (
                         format(new Date(field.value), "PPP")
                       ) : (
-                        <span>Pick a date</span>
+                        <span>Pilih tanggal</span>
                       )}
                       <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                     </Button>
@@ -158,9 +158,9 @@ export function TransactionForm({ initialData, categories, onSuccess }: Transact
         />
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="ghost" onClick={onSuccess}>Cancel</Button>
+          <Button type="button" variant="ghost" onClick={onSuccess}>Batal</Button>
           <Button type="submit" disabled={isLoading} className="min-w-[100px]">
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : (isEditing ? "Update" : "Create")}
+            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : (isEditing ? "Perbarui" : "Buat")}
           </Button>
         </div>
       </form>
