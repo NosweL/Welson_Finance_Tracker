@@ -89,7 +89,7 @@ export default function Transactions() {
               ) : filteredTransactions?.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                    Transaksi tidak ditemukan. Tambahkan transaksi baru!
+                    Belum ada transaksi.
                   </TableCell>
                 </TableRow>
               ) : (

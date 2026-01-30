@@ -42,10 +42,10 @@ export function useCreateTransaction() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.transactions.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.stats.get.path] });
-      toast({ title: "Success", description: "Transaction added successfully" });
+      toast({ title: "Berhasil", description: "Transaksi berhasil ditambahkan" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Kesalahan", description: error.message, variant: "destructive" });
     },
   });
 }
@@ -73,10 +73,10 @@ export function useUpdateTransaction() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.transactions.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.stats.get.path] });
-      toast({ title: "Success", description: "Transaction updated successfully" });
+      toast({ title: "Berhasil", description: "Transaksi berhasil diperbarui" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Kesalahan", description: error.message, variant: "destructive" });
     },
   });
 }
@@ -95,10 +95,10 @@ export function useDeleteTransaction() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.transactions.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.stats.get.path] });
-      toast({ title: "Success", description: "Transaction deleted successfully" });
+      toast({ title: "Berhasil", description: "Transaksi berhasil dihapus" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Kesalahan", description: error.message, variant: "destructive" });
     },
   });
 }

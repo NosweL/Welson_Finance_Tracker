@@ -3,6 +3,7 @@ import { Redirect } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Wallet, CheckCircle, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { formatCurrency } from "@/lib/utils";
 
 export default function Landing() {
   const { user, isLoading } = useAuth();

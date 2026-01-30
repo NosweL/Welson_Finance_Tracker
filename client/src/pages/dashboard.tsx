@@ -1,15 +1,23 @@
+import { useState } from "react";
 import { useStats } from "@/hooks/use-stats";
 import { useTransactions } from "@/hooks/use-transactions";
+import { useCategories } from "@/hooks/use-categories";
 import { StatCard } from "@/components/stat-card";
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from "recharts";
-import { DollarSign, TrendingUp, TrendingDown, Activity, Loader2 } from "lucide-react";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { DollarSign, TrendingUp, TrendingDown, Activity, Loader2, Plus } from "lucide-react";
 import { format } from "date-fns";
+import { formatCurrency, cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { TransactionForm } from "@/components/transaction-form";
 
 export default function Dashboard() {
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const { data: stats, isLoading: statsLoading } = useStats();
   const { data: recentTransactions, isLoading: transactionsLoading } = useTransactions();
+  const { data: categories } = useCategories();
 
   if (statsLoading || transactionsLoading) {
     return (
@@ -24,9 +32,26 @@ export default function Dashboard() {
   return (
     <Layout>
       <div className="space-y-8">
-        <div>
-          <h2 className="text-3xl font-bold font-display tracking-tight">Dasbor</h2>
-          <p className="text-muted-foreground">Ringkasan kesehatan keuangan Anda</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-3xl font-bold font-display tracking-tight">Halo, Welson!</h2>
+            <p className="text-muted-foreground">Berikut ringkasan keuangan Anda hari ini.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+              <DialogTrigger asChild>
+                <Button className="shadow-lg shadow-primary/25">
+                  <Plus className="w-4 h-4 mr-2" /> Tambah Transaksi
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Tambah Transaksi</DialogTitle>
+                </DialogHeader>
+                <TransactionForm categories={categories || []} onSuccess={() => setIsCreateOpen(false)} />
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {/* Stats Grid */}
@@ -50,7 +75,7 @@ export default function Dashboard() {
             value={formatCurrency(stats?.totalExpenses || 0)}
             icon={<TrendingDown className="w-4 h-4 text-rose-500" />}
             trend="-4%"
-            trendUp={true} 
+            trendUp={false} 
             description="vs bulan lalu"
           />
           <StatCard
@@ -94,7 +119,7 @@ export default function Dashboard() {
                       fontSize={12} 
                       tickLine={false} 
                       axisLine={false} 
-                      tickFormatter={(value) => formatCurrency(value)} 
+                      tickFormatter={(value) => `Rp${value/1000}rb`} 
                     />
                     <Tooltip 
                       contentStyle={{ backgroundColor: "hsl(var(--card))", borderRadius: "8px", border: "1px solid hsl(var(--border))" }}

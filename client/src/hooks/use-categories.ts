@@ -36,10 +36,10 @@ export function useCreateCategory() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.categories.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.stats.get.path] });
-      toast({ title: "Success", description: "Category created successfully" });
+      toast({ title: "Berhasil", description: "Kategori berhasil dibuat" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Kesalahan", description: error.message, variant: "destructive" });
     },
   });
 }
@@ -67,10 +67,10 @@ export function useUpdateCategory() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.categories.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.stats.get.path] });
-      toast({ title: "Success", description: "Category updated successfully" });
+      toast({ title: "Berhasil", description: "Kategori berhasil diperbarui" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Kesalahan", description: error.message, variant: "destructive" });
     },
   });
 }
@@ -89,10 +89,10 @@ export function useDeleteCategory() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.categories.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.stats.get.path] });
-      toast({ title: "Success", description: "Category deleted successfully" });
+      toast({ title: "Berhasil", description: "Kategori berhasil dihapus" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Kesalahan", description: error.message, variant: "destructive" });
     },
   });
 }
