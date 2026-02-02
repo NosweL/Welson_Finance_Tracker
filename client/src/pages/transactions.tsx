@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -45,10 +46,13 @@ import {
   Loader2,
   ArrowUpRight,
   ArrowDownLeft,
-  ArrowUpDown
+  ArrowUpDown,
+  Calendar,
+  Tag,
+  Info
 } from "lucide-react";
 import { format } from "date-fns";
-import type { InsertTransaction } from "@shared/schema";
+import type { InsertTransaction, TransactionWithCategory } from "@shared/schema";
 import { formatCurrency, cn } from "@/lib/utils";
 import {
   Select,
@@ -66,6 +70,7 @@ export default function Transactions() {
   const [editingTransaction, setEditingTransaction] = useState<
     (InsertTransaction & { id: number }) | null
   >(null);
+  const [selectedTransaction, setSelectedTransaction] = useState<TransactionWithCategory | null>(null);
 
   const { data: transactions, isLoading } = useTransactions();
   const { data: categories } = useCategories();
@@ -163,11 +168,11 @@ export default function Transactions() {
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent border-b border-border/50 bg-muted/10">
-                    <TableHead className="font-bold text-xs uppercase tracking-wider py-4">Tanggal</TableHead>
+                    <TableHead className="font-bold text-xs uppercase tracking-wider py-4 pl-6">Tanggal</TableHead>
                     <TableHead className="font-bold text-xs uppercase tracking-wider py-4">Deskripsi</TableHead>
                     <TableHead className="font-bold text-xs uppercase tracking-wider py-4">Kategori</TableHead>
                     <TableHead className="font-bold text-xs uppercase tracking-wider py-4 text-right">Jumlah</TableHead>
-                    <TableHead className="font-bold text-xs uppercase tracking-wider py-4 text-right">Aksi</TableHead>
+                    <TableHead className="font-bold text-xs uppercase tracking-wider py-4 text-right pr-6">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -185,8 +190,15 @@ export default function Transactions() {
                     </TableRow>
                   ) : (
                     filteredTransactions.map((transaction) => (
-                      <TableRow key={transaction.id} className="group hover:bg-muted/30 transition-colors border-b border-border/50">
-                        <TableCell className="py-4">
+                      <TableRow 
+                        key={transaction.id} 
+                        className="group hover:bg-muted/30 transition-colors border-b border-border/50 cursor-pointer"
+                        onClick={(e) => {
+                          if ((e.target as HTMLElement).closest('button')) return;
+                          setSelectedTransaction(transaction);
+                        }}
+                      >
+                        <TableCell className="py-4 pl-6">
                           <div className="flex flex-col">
                             <span className="font-semibold text-sm">
                               {format(new Date(transaction.date), 'dd MMM yyyy')}
@@ -225,8 +237,8 @@ export default function Transactions() {
                             {formatCurrency(transaction.amount)}
                           </div>
                         </TableCell>
-                        <TableCell className="text-right py-4">
-                          <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <TableCell className="text-right py-4 pr-6">
+                          <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
                             <Button
                               variant="ghost"
                               size="icon"
@@ -290,6 +302,99 @@ export default function Transactions() {
               categories={categories || []}
               onSuccess={() => setEditingTransaction(null)}
             />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!selectedTransaction}
+        onOpenChange={(open) => !open && setSelectedTransaction(null)}
+      >
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Detail Transaksi</DialogTitle>
+            <DialogDescription>Informasi lengkap mengenai transaksi yang dipilih.</DialogDescription>
+          </DialogHeader>
+          {selectedTransaction && (
+            <div className="space-y-6 pt-4">
+              <div className="flex flex-col items-center text-center p-6 bg-muted/30 rounded-2xl border border-border/50">
+                <div 
+                  className={cn(
+                    "w-16 h-16 rounded-2xl flex items-center justify-center text-white shadow-lg mb-4",
+                    selectedTransaction.category?.type === 'income' ? 'bg-emerald-500 shadow-emerald-500/20' : 'bg-rose-500 shadow-rose-500/20'
+                  )}
+                >
+                  {selectedTransaction.category?.type === 'income' ? (
+                    <ArrowUpRight className="w-8 h-8" />
+                  ) : (
+                    <ArrowDownLeft className="w-8 h-8" />
+                  )}
+                </div>
+                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-1">Total Transaksi</h3>
+                <p className={cn(
+                  "text-3xl font-extrabold font-display tracking-tight",
+                  selectedTransaction.category?.type === 'income' ? 'text-emerald-600' : 'text-rose-600'
+                )}>
+                  {selectedTransaction.category?.type === 'income' ? '+' : '-'}{formatCurrency(selectedTransaction.amount)}
+                </p>
+              </div>
+
+              <div className="grid gap-4">
+                <div className="flex items-center gap-4 p-4 rounded-xl bg-background border border-border/50">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <Info className="w-5 h-5" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Deskripsi</p>
+                    <p className="text-sm font-bold text-foreground">{selectedTransaction.description}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-4 p-4 rounded-xl bg-background border border-border/50">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                      <Calendar className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Tanggal</p>
+                      <p className="text-sm font-bold text-foreground">{format(new Date(selectedTransaction.date), 'dd MMM yyyy')}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 p-4 rounded-xl bg-background border border-border/50">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                      <Tag className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Kategori</p>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: selectedTransaction.category?.color }} />
+                        <p className="text-sm font-bold text-foreground">{selectedTransaction.category?.name}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-2 pt-4">
+                <Button 
+                  variant="outline" 
+                  className="flex-1"
+                  onClick={() => {
+                    setEditingTransaction(selectedTransaction as any);
+                    setSelectedTransaction(null);
+                  }}
+                >
+                  <Pencil className="w-4 h-4 mr-2" /> Ubah
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  className="flex-1 text-muted-foreground"
+                  onClick={() => setSelectedTransaction(null)}
+                >
+                  Tutup
+                </Button>
+              </div>
+            </div>
           )}
         </DialogContent>
       </Dialog>

@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2 } from "lucide-react";
 
 interface CategoryFormProps {
-  initialData?: InsertCategory & { id?: number };
+  initialData?: any;
   onSuccess: () => void;
 }
 
@@ -23,11 +23,11 @@ export function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
   const updateMutation = useUpdateCategory();
   const isEditing = !!initialData?.id;
 
-  const form = useForm<InsertCategory>({
+  const form = useForm<any>({
     resolver: zodResolver(insertCategorySchema),
     defaultValues: {
       name: initialData?.name || "",
-      type: initialData?.type as "income" | "expense" || "expense",
+      type: (initialData?.type as "income" | "expense") || "expense",
       budgetLimit: initialData?.budgetLimit || "0",
       color: initialData?.color || COLORS[0],
     },
@@ -92,7 +92,7 @@ export function CategoryForm({ initialData, onSuccess }: CategoryFormProps) {
             control={form.control}
             name="budgetLimit"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className={form.watch("type") === "income" ? "invisible" : "visible"}>
                 <FormLabel>Anggaran Bulanan</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0.00" {...field} />
