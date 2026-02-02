@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TransactionForm } from "@/components/transaction-form";
 import { AIChatbox } from "@/components/ai-chatbox";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Link } from "wouter";
 
 export default function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -34,9 +36,9 @@ export default function Dashboard() {
     <Layout>
       <div className="space-y-8">
         <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-3xl font-bold font-display tracking-tight">Halo, Welson!</h2>
-            <p className="text-muted-foreground">Berikut ringkasan keuangan Anda hari ini.</p>
+          <div className="space-y-1">
+            <h2 className="text-3xl font-extrabold font-display tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">Halo, Welson!</h2>
+            <p className="text-sm text-muted-foreground font-medium">Berikut ringkasan kesehatan keuangan Anda hari ini.</p>
           </div>
           <div className="flex items-center gap-2">
             <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
@@ -90,8 +92,11 @@ export default function Dashboard() {
         <div className="grid gap-4 md:grid-cols-7">
           {/* Recent Transactions */}
           <Card className="md:col-span-3 border-border/50 shadow-sm flex flex-col">
-            <CardHeader>
-              <CardTitle>Transaksi Terakhir</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Transaksi Terakhir</CardTitle>
+              <Button variant="ghost" size="sm" asChild className="h-8 text-xs font-semibold text-primary hover:text-primary hover:bg-primary/10">
+                <Link href="/transactions">Lihat Semua</Link>
+              </Button>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto pr-2">
               <div className="space-y-6">

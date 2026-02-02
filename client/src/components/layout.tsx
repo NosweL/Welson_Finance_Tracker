@@ -26,6 +26,8 @@ const NAV_ITEMS = [
   { href: "/reports", label: "Laporan", icon: FileBarChart },
 ];
 
+import { ThemeToggle } from "./theme-toggle";
+
 export function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
   const { user, logout } = useAuth();
@@ -33,15 +35,17 @@ export function Layout({ children }: LayoutProps) {
   const NavContent = () => (
     <div className="flex flex-col h-full bg-card border-r border-border/50">
       <div className="p-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-primary/10 rounded-xl">
-            <Wallet className="w-6 h-6 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold font-display tracking-tight">
-              Welson Finance Tracker
-            </h1>
-            <p className="text-xs text-muted-foreground">Keuangan Pribadi</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-xl">
+              <Wallet className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold font-display tracking-tight leading-none">
+                Welson
+              </h1>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mt-1">Finance Tracker</p>
+            </div>
           </div>
         </div>
       </div>
@@ -74,28 +78,33 @@ export function Layout({ children }: LayoutProps) {
         })}
       </nav>
 
-      <div className="p-4 border-t border-border/50">
-        <div className="flex items-center gap-3 px-4 py-3 mb-2">
-          <Avatar className="w-8 h-8 border border-border">
+      <div className="p-4 border-t border-border/50 space-y-4">
+        <div className="flex items-center justify-between px-2">
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Tampilan</span>
+          <ThemeToggle />
+        </div>
+        <div className="flex items-center gap-3 px-4 py-3 bg-muted/30 rounded-xl border border-border/50">
+          <Avatar className="w-8 h-8 border border-border/50 shadow-sm">
             <AvatarImage src={user?.profileImageUrl} />
-            <AvatarFallback>{user?.firstName?.[0] || "U"}</AvatarFallback>
+            <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">{user?.firstName?.[0] || "U"}</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">
+            <p className="text-sm font-semibold truncate leading-none">
               {user?.firstName} {user?.lastName}
             </p>
-            <p className="text-xs text-muted-foreground truncate">
+            <p className="text-[10px] text-muted-foreground truncate mt-1">
               {user?.email}
             </p>
           </div>
         </div>
         <Button
-          variant="outline"
-          className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/20"
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-10 px-4"
           onClick={() => logout()}
         >
           <LogOut className="w-4 h-4" />
-          Keluar
+          <span className="text-xs font-medium">Keluar Akun</span>
         </Button>
       </div>
     </div>
