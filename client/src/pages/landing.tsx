@@ -5,8 +5,6 @@ import { Wallet, CheckCircle, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatCurrency } from "@/lib/utils";
 
-import { ThemeProvider } from "@/components/theme-provider";
-
 export default function Landing() {
   const { user, isLoading } = useAuth();
 
@@ -22,8 +20,7 @@ export default function Landing() {
   ];
 
   return (
-    <ThemeProvider defaultTheme="light" storageKey="welson-theme">
-      <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <nav className="border-b border-border/50 bg-background/80 backdrop-blur-md sticky top-0 z-50">
         <div className="container mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -139,6 +136,5 @@ export default function Landing() {
         </div>
       </main>
     </div>
-    </ThemeProvider>
   );
 }
