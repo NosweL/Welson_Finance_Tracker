@@ -5,7 +5,7 @@ import { useCategories } from "@/hooks/use-categories";
 import { StatCard } from "@/components/stat-card";
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend, ComposedChart, Line } from "recharts";
 import { DollarSign, TrendingUp, TrendingDown, Activity, Loader2, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { formatCurrency, cn } from "@/lib/utils";
@@ -135,42 +135,73 @@ export default function Dashboard() {
           <div className="md:col-span-4 space-y-4">
             <AIChatbox />
             {/* Main Chart */}
-            <Card className="border-border/50 shadow-sm">
-              <CardHeader>
-                <CardTitle>Tren Arus Kas</CardTitle>
+            <Card className="border-border/50 shadow-sm overflow-hidden">
+              <CardHeader className="flex flex-row items-center justify-between pb-2 bg-muted/30">
+                <div className="space-y-1">
+                  <CardTitle className="text-lg font-bold">Tren Arus Kas</CardTitle>
+                  <p className="text-xs text-muted-foreground">Perbandingan bulanan pemasukan, pengeluaran, dan saldo bersih</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-emerald-500" />
+                    <span className="text-[10px] font-medium">Masuk</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-rose-500" />
+                    <span className="text-[10px] font-medium">Keluar</span>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent>
-                <div className="h-[250px]">
+              <CardContent className="pt-6">
+                <div className="h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={stats?.monthlyTrend}>
+                    <ComposedChart data={stats?.monthlyTrend}>
                       <defs>
                         <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="hsl(var(--success))" stopOpacity={0.1}/>
-                          <stop offset="95%" stopColor="hsl(var(--success))" stopOpacity={0}/>
+                          <stop offset="5%" stopColor="hsl(var(--success))" stopOpacity={0.15}/>
+                          <stop offset="95%" stopColor="hsl(var(--success))" stopOpacity={0.01}/>
                         </linearGradient>
-                        <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="hsl(var(--destructive))" stopOpacity={0.1}/>
-                          <stop offset="95%" stopColor="hsl(var(--destructive))" stopOpacity={0}/>
+                        <linearGradient id="colorNet" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.1}/>
+                          <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
                       <XAxis 
                         dataKey="month" 
                         stroke="hsl(var(--muted-foreground))" 
-                        fontSize={12} 
+                        fontSize={11} 
                         tickLine={false} 
-                        axisLine={false} 
+                        axisLine={false}
+                        dy={10}
                       />
                       <YAxis 
                         stroke="hsl(var(--muted-foreground))" 
-                        fontSize={12} 
+                        fontSize={11} 
                         tickLine={false} 
                         axisLine={false} 
-                        tickFormatter={(value) => `Rp${value/1000}rb`} 
+                        tickFormatter={(value) => `Rp${value/1000}rb`}
+                        dx={-10}
                       />
                       <Tooltip 
-                        contentStyle={{ backgroundColor: "hsl(var(--card))", borderRadius: "8px", border: "1px solid hsl(var(--border))" }}
+                        contentStyle={{ 
+                          backgroundColor: "hsl(var(--card))", 
+                          borderRadius: "12px", 
+                          border: "1px solid hsl(var(--border))",
+                          boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
+                          padding: "12px"
+                        }}
+                        itemStyle={{ fontSize: "12px", padding: "2px 0" }}
                         formatter={(value) => formatCurrency(Number(value))}
+                        cursor={{ stroke: 'hsl(var(--muted))', strokeWidth: 1 }}
+                      />
+                      <Legend 
+                        verticalAlign="top" 
+                        align="right" 
+                        height={36}
+                        iconType="circle"
+                        iconSize={8}
+                        wrapperStyle={{ fontSize: '11px', fontWeight: 500, paddingBottom: '20px' }}
                       />
                       <Area 
                         type="monotone" 
@@ -178,19 +209,28 @@ export default function Dashboard() {
                         stroke="hsl(var(--success))" 
                         fillOpacity={1} 
                         fill="url(#colorIncome)" 
-                        strokeWidth={2}
+                        strokeWidth={2.5}
                         name="Pemasukan"
+                        animationDuration={1500}
                       />
-                      <Area 
-                        type="monotone" 
+                      <Bar 
                         dataKey="expense" 
-                        stroke="hsl(var(--destructive))" 
-                        fillOpacity={1} 
-                        fill="url(#colorExpense)" 
-                        strokeWidth={2}
+                        fill="hsl(var(--destructive))" 
+                        radius={[4, 4, 0, 0]} 
+                        barSize={30}
                         name="Pengeluaran"
+                        opacity={0.8}
                       />
-                    </AreaChart>
+                      <Line 
+                        type="monotone" 
+                        dataKey={(data) => data.income - data.expense} 
+                        stroke="hsl(var(--primary))" 
+                        strokeWidth={3}
+                        dot={{ r: 4, fill: "hsl(var(--primary))", strokeWidth: 2, stroke: "hsl(var(--background))" }}
+                        activeDot={{ r: 6, strokeWidth: 0 }}
+                        name="Saldo Bersih"
+                      />
+                    </ComposedChart>
                   </ResponsiveContainer>
                 </div>
               </CardContent>
