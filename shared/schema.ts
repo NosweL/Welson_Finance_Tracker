@@ -25,6 +25,16 @@ export const transactions = pgTable("transactions", {
   userId: text("user_id").notNull(), // Linked to Replit Auth user ID
 });
 
+export const achievements = pgTable("achievements", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  icon: text("icon").notNull(),
+  unlockedAt: timestamp("unlocked_at").defaultNow(),
+  type: text("type").notNull(), // 'savings', 'transaction_count', 'budget_streak'
+});
+
 // Relations
 export const categoriesRelations = relations(categories, ({ many }) => ({
   transactions: many(transactions),
@@ -40,12 +50,15 @@ export const transactionsRelations = relations(transactions, ({ one }) => ({
 // Schemas
 export const insertCategorySchema = createInsertSchema(categories).omit({ id: true, userId: true });
 export const insertTransactionSchema = createInsertSchema(transactions).omit({ id: true, userId: true });
+export const insertAchievementSchema = createInsertSchema(achievements).omit({ id: true, unlockedAt: true });
 
 // Types
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type Transaction = typeof transactions.$inferSelect;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
+export type Achievement = typeof achievements.$inferSelect;
+export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
 
 // API Types
 export type TransactionWithCategory = Transaction & { category: Category | null };

@@ -7,7 +7,10 @@ import {
   type Transaction,
   type InsertTransaction,
   type TransactionWithCategory,
-  type StatsResponse
+  type StatsResponse,
+  type Achievement,
+  type InsertAchievement,
+  achievements
 } from "@shared/schema";
 import { eq, and, sql, desc, gte, lte } from "drizzle-orm";
 
@@ -28,9 +31,28 @@ export interface IStorage {
 
   // Stats
   getStats(userId: string, year?: number, month?: number): Promise<StatsResponse>;
+
+  // Achievements
+  getAchievements(userId: string): Promise<Achievement[]>;
+  unlockAchievement(userId: string, achievement: InsertAchievement): Promise<Achievement>;
 }
 
 export class DatabaseStorage implements IStorage {
+  async getAchievements(userId: string): Promise<Achievement[]> {
+    return await db.select().from(achievements).where(eq(achievements.userId, userId));
+  }
+
+  async unlockAchievement(userId: string, achievement: InsertAchievement): Promise<Achievement> {
+    const [existing] = await db
+      .select()
+      .from(achievements)
+      .where(and(eq(achievements.userId, userId), eq(achievements.title, achievement.title)));
+    
+    if (existing) return existing;
+
+    const [newAchievement] = await db.insert(achievements).values({ ...achievement, userId }).returning();
+    return newAchievement;
+  }
   async getCategories(userId: string): Promise<Category[]> {
     return await db.select().from(categories).where(eq(categories.userId, userId));
   }

@@ -128,5 +128,12 @@ export async function registerRoutes(
     res.json(stats);
   });
 
+  // Achievements Routes
+  app.get("/api/achievements", isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const achievements = await storage.getAchievements(userId);
+    res.json(achievements);
+  });
+
   return httpServer;
 }

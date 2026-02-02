@@ -15,12 +15,17 @@ import { TransactionForm } from "@/components/transaction-form";
 import { AIChatbox } from "@/components/ai-chatbox";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/badge";
+import { Trophy, Star, Target, Zap } from "lucide-react";
+import type { Achievement } from "@shared/schema";
 
 export default function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const { data: stats, isLoading: statsLoading } = useStats();
   const { data: recentTransactions, isLoading: transactionsLoading } = useTransactions();
   const { data: categories } = useCategories();
+  const { data: achievements } = useQuery<Achievement[]>({ queryKey: ["/api/achievements"] });
 
   if (statsLoading || transactionsLoading) {
     return (
@@ -91,45 +96,91 @@ export default function Dashboard() {
 
         <div className="grid gap-4 md:grid-cols-7">
           {/* Recent Transactions */}
-          <Card className="md:col-span-3 border-border/50 shadow-sm flex flex-col">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Transaksi Terakhir</CardTitle>
-              <Button variant="ghost" size="sm" asChild className="h-8 text-xs font-semibold text-primary hover:text-primary hover:bg-primary/10">
-                <Link href="/transactions">Lihat Semua</Link>
-              </Button>
-            </CardHeader>
-            <CardContent className="flex-1 overflow-auto pr-2">
-              <div className="space-y-6">
-                {recentTransactions?.slice(0, 5).map((transaction) => (
-                  <div key={transaction.id} className="flex items-center justify-between group">
-                    <div className="flex items-center gap-3">
-                      <div 
-                        className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-110"
-                        style={{ backgroundColor: transaction.category?.color || '#ccc' }}
-                      >
-                        {transaction.category?.name[0].toUpperCase()}
+          <div className="md:col-span-3 space-y-4">
+            <Card className="border-border/50 shadow-sm flex flex-col">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Transaksi Terakhir</CardTitle>
+                <Button variant="ghost" size="sm" asChild className="h-8 text-xs font-semibold text-primary hover:text-primary hover:bg-primary/10">
+                  <Link href="/transactions">Lihat Semua</Link>
+                </Button>
+              </CardHeader>
+              <CardContent className="flex-1 overflow-auto pr-2">
+                <div className="space-y-6">
+                  {recentTransactions?.slice(0, 5).map((transaction) => (
+                    <div key={transaction.id} className="flex items-center justify-between group">
+                      <div className="flex items-center gap-3">
+                        <div 
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-110"
+                          style={{ backgroundColor: transaction.category?.color || '#ccc' }}
+                        >
+                          {transaction.category?.name[0].toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium leading-none">{transaction.description}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {format(new Date(transaction.date), 'dd MMM yyyy')}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-sm font-medium leading-none">{transaction.description}</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {format(new Date(transaction.date), 'dd MMM yyyy')}
-                        </p>
+                      <div className={cn(
+                        "font-semibold", 
+                        transaction.category?.type === 'income' ? 'text-emerald-600' : 'text-rose-600'
+                      )}>
+                        {transaction.category?.type === 'income' ? '+' : '-'}{formatCurrency(transaction.amount)}
                       </div>
                     </div>
-                    <div className={cn(
-                      "font-semibold", 
-                      transaction.category?.type === 'income' ? 'text-emerald-600' : 'text-rose-600'
-                    )}>
-                      {transaction.category?.type === 'income' ? '+' : '-'}{formatCurrency(transaction.amount)}
+                  ))}
+                  {(!recentTransactions || recentTransactions.length === 0) && (
+                    <div className="text-center text-muted-foreground py-8">Belum ada transaksi</div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Achievements Card */}
+            <Card className="border-border/50 shadow-sm overflow-hidden bg-gradient-to-br from-indigo-500/5 to-purple-500/5">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-bold flex items-center gap-2">
+                    <Trophy className="w-4 h-4 text-amber-500" />
+                    Pencapaian & Hadiah
+                  </CardTitle>
+                  <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-600 border-amber-200">
+                    {achievements?.length || 0} Terbuka
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
+                    <div className="flex-shrink-0 w-24 p-3 rounded-xl bg-white dark:bg-slate-900 border border-border shadow-sm flex flex-col items-center text-center gap-2 group hover-elevate cursor-pointer">
+                      <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600">
+                        <Zap className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] font-bold leading-tight">Penabung Disiplin</span>
+                    </div>
+                    <div className="flex-shrink-0 w-24 p-3 rounded-xl bg-white dark:bg-slate-900 border border-border shadow-sm flex flex-col items-center text-center gap-2 opacity-40 group grayscale">
+                      <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600">
+                        <Target className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] font-bold leading-tight">Target Tercapai</span>
+                    </div>
+                    <div className="flex-shrink-0 w-24 p-3 rounded-xl bg-white dark:bg-slate-900 border border-border shadow-sm flex flex-col items-center text-center gap-2 opacity-40 group grayscale">
+                      <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600">
+                        <Star className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] font-bold leading-tight">Master Budget</span>
                     </div>
                   </div>
-                ))}
-                {(!recentTransactions || recentTransactions.length === 0) && (
-                  <div className="text-center text-muted-foreground py-8">Belum ada transaksi</div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                  <div className="p-3 bg-amber-500/10 rounded-lg border border-amber-200/50">
+                    <p className="text-[11px] font-medium text-amber-800 dark:text-amber-200">
+                      <span className="font-bold">Tips:</span> Simpan 20% dari pemasukan bulan ini untuk membuka lencana "Super Saver"!
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
           {/* AI Chatbox */}
           <div className="md:col-span-4 space-y-4">
