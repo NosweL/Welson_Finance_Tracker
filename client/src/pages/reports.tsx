@@ -20,26 +20,61 @@ export default function Reports() {
     if (!transactions) return;
 
     const doc = new jsPDF();
+    const primaryColor = [79, 70, 229]; // Indigo 600
     
-    // Header
-    doc.setFontSize(20);
-    doc.text("Laporan Keuangan", 14, 22);
+    // --- Header / Logo Area ---
+    doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+    doc.rect(0, 0, 210, 40, "F");
+    
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(24);
+    doc.text("WELSON", 14, 22);
+    
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
-    doc.text(`Dibuat pada ${format(new Date(), "PPP")}`, 14, 30);
+    doc.text("FINANCE TRACKER", 14, 28);
+    
+    doc.setFontSize(12);
+    doc.text("LAPORAN KEUANGAN PROFESIONAL", 140, 22, { align: "left" });
+    doc.setFontSize(9);
+    doc.text(`Dicetak pada: ${format(new Date(), "dd MMMM yyyy HH:mm")}`, 140, 28, { align: "left" });
 
-    // Summary
+    // --- Summary Section ---
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text("Ringkasan Eksekutif", 14, 55);
+    
     if (stats) {
-      doc.text(`Total Pemasukan: ${formatCurrency(stats.totalIncome)}`, 14, 40);
-      doc.text(`Total Pengeluaran: ${formatCurrency(stats.totalExpenses)}`, 14, 46);
-      doc.text(`Saldo Bersih: ${formatCurrency(stats.balance)}`, 14, 52);
+      autoTable(doc, {
+        startY: 60,
+        theme: "plain",
+        head: [],
+        body: [
+          ["Total Pemasukan", formatCurrency(stats.totalIncome)],
+          ["Total Pengeluaran", formatCurrency(stats.totalExpenses)],
+          ["Saldo Bersih", formatCurrency(stats.balance)],
+        ],
+        styles: { fontSize: 11, cellPadding: 2 },
+        columnStyles: {
+          0: { fontStyle: "bold", width: 50 },
+          1: { halign: "right", textColor: primaryColor }
+        }
+      });
     }
 
-    // Table
+    // --- Transactions Table ---
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    const summaryY = (doc as any).lastAutoTable ? (doc as any).lastAutoTable.finalY + 15 : 55;
+    doc.text("Rincian Transaksi", 14, summaryY);
+
     const tableColumn = ["Tanggal", "Deskripsi", "Kategori", "Tipe", "Jumlah"];
     const tableRows = transactions.map(t => [
-      format(new Date(t.date), "yyyy-MM-dd"),
+      format(new Date(t.date), "dd/MM/yyyy"),
       t.description,
-      t.category?.name || "Tanpa Kategori",
+      t.category?.name || "-",
       t.category?.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
       formatCurrency(t.amount)
     ]);
@@ -47,27 +82,70 @@ export default function Reports() {
     autoTable(doc, {
       head: [tableColumn],
       body: tableRows,
-      startY: 60,
+      startY: (doc as any).lastAutoTable ? (doc as any).lastAutoTable.finalY + 20 : 60,
+      headStyles: { 
+        fillColor: primaryColor, 
+        textColor: [255, 255, 255],
+        fontSize: 10,
+        fontStyle: "bold"
+      },
+      alternateRowStyles: { fillColor: [245, 247, 250] },
+      margin: { top: 20 },
+      styles: { fontSize: 9, cellPadding: 4 }
     });
 
-    doc.save("laporan-keuangan.pdf");
+    // --- Footer ---
+    const pageCount = (doc as any).internal.getNumberOfPages();
+    for(let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(150);
+      doc.text(`Halaman ${i} dari ${pageCount} - Dibuat secara otomatis oleh Welson Finance Tracker`, 105, 285, { align: "center" });
+    }
+
+    doc.save(`Welson_Report_${format(new Date(), "yyyyMMdd")}.pdf`);
   };
 
   const exportExcel = () => {
     if (!transactions) return;
 
-    const worksheet = XLSX.utils.json_to_sheet(
-      transactions.map(t => ({
-        Tanggal: format(new Date(t.date), "yyyy-MM-dd"),
-        Deskripsi: t.description,
-        Kategori: t.category?.name || "Tanpa Kategori",
-        Tipe: t.category?.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
-        Jumlah: Number(t.amount)
-      }))
-    );
+    // Header metadata
+    const header = [
+      ["WELSON FINANCE TRACKER"],
+      ["LAPORAN KEUANGAN"],
+      [`Tanggal Laporan: ${format(new Date(), "dd MMMM yyyy")}`],
+      [],
+      ["RINGKASAN"],
+      ["Total Pemasukan", stats ? Number(stats.totalIncome) : 0],
+      ["Total Pengeluaran", stats ? Number(stats.totalExpenses) : 0],
+      ["Saldo Bersih", stats ? Number(stats.balance) : 0],
+      [],
+      ["RINCIAN TRANSAKSI"],
+      ["Tanggal", "Deskripsi", "Kategori", "Tipe", "Jumlah"]
+    ];
+
+    const data = transactions.map(t => [
+      format(new Date(t.date), "yyyy-MM-dd"),
+      t.description,
+      t.category?.name || "-",
+      t.category?.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+      Number(t.amount)
+    ]);
+
+    const worksheet = XLSX.utils.aoa_to_sheet([...header, ...data]);
+    
+    // Simple styling via column widths
+    worksheet["!cols"] = [
+      { wch: 15 }, // Tanggal
+      { wch: 30 }, // Deskripsi
+      { wch: 20 }, // Kategori
+      { wch: 15 }, // Tipe
+      { wch: 15 }, // Jumlah
+    ];
+
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Transaksi");
-    XLSX.writeFile(workbook, "laporan-keuangan.xlsx");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Keuangan");
+    XLSX.writeFile(workbook, `Welson_Report_${format(new Date(), "yyyyMMdd")}.xlsx`);
   };
 
   return (
