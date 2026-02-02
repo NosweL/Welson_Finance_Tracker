@@ -85,7 +85,7 @@ export function Layout({ children }: LayoutProps) {
         </div>
         <div className="flex items-center gap-3 px-4 py-3 bg-muted/30 rounded-xl border border-border/50">
           <Avatar className="w-8 h-8 border border-border/50 shadow-sm">
-            <AvatarImage src={user?.profileImageUrl} />
+            <AvatarImage src={user?.profileImageUrl || undefined} />
             <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">{user?.firstName?.[0] || "U"}</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">

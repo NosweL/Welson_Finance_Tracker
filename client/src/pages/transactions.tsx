@@ -8,6 +8,7 @@ import { Layout } from "@/components/layout";
 import { TransactionForm } from "@/components/transaction-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -79,7 +80,7 @@ export default function Transactions() {
         t.category?.name.toLowerCase().includes(searchTerm.toLowerCase());
       
       const matchesType = typeFilter === "all" || t.category?.type === typeFilter;
-      const matchesCategory = categoryFilter === "all" || t.categoryId.toString() === categoryFilter;
+      const matchesCategory = categoryFilter === "all" || t.categoryId?.toString() === categoryFilter;
       
       return matchesSearch && matchesType && matchesCategory;
     });
