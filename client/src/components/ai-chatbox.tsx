@@ -11,10 +11,12 @@ import {
   Paperclip,
   Check,
   X,
+  Camera,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { queryClient } from "@/lib/queryClient";
+import Tesseract from "tesseract.js";
 
 interface Message {
   role: "user" | "assistant";
@@ -34,13 +36,47 @@ export function AIChatbot() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isProcessingOCR, setIsProcessingOCR] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsProcessingOCR(true);
+    setIsLoading(true);
+    
+    // Add user message with image placeholder
+    setMessages(prev => [...prev, { role: "user", content: "[Memproses gambar struk...]" }]);
+
+    try {
+      const result = await Tesseract.recognize(file, 'ind+eng', {
+        logger: m => console.log(m)
+      });
+      
+      const extractedText = result.data.text;
+      
+      // Send extracted text to AI for analysis
+      await handleSend(extractedText);
+    } catch (error) {
+      console.error("OCR Error:", error);
+      setMessages(prev => [...prev, { 
+        role: "assistant", 
+        content: "Maaf, saya gagal membaca struk tersebut. Pastikan gambar cukup jelas." 
+      }]);
+    } finally {
+      setIsProcessingOCR(false);
+      setIsLoading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
 
   const handleConfirmTransaction = async (txData: any) => {
     setIsLoading(true);
@@ -92,19 +128,23 @@ export function AIChatbot() {
     }
   };
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+  const handleSend = async (manualInput?: string) => {
+    const textToSend = manualInput || input;
+    if (!textToSend.trim() || (isLoading && !manualInput)) return;
 
-    const userMessage: Message = { role: "user", content: input };
-    setMessages((prev) => [...prev, userMessage]);
-    setInput("");
+    if (!manualInput) {
+      const userMessage: Message = { role: "user", content: textToSend };
+      setMessages((prev) => [...prev, userMessage]);
+      setInput("");
+    }
+    
     setIsLoading(true);
 
     try {
       const response = await fetch("/api/conversations/1/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: input }),
+        body: JSON.stringify({ content: textToSend }),
       });
 
       if (!response.ok) throw new Error("Gagal mengirim pesan");
@@ -193,7 +233,7 @@ export function AIChatbot() {
               </p>
               <p className="text-xs mt-2">
                 Tanyakan apa saja tentang pengeluaran, anggaran, atau tips
-                menabung.
+                menabung. Anda juga bisa mengunggah foto struk belanja.
               </p>
             </div>
           )}
@@ -302,12 +342,25 @@ export function AIChatbot() {
         </div>
 
         <div className="p-3 border-t bg-background/50 flex gap-2 items-center">
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+          />
           <Button
             variant="ghost"
             size="icon"
             className="shrink-0 text-muted-foreground hover:text-primary"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isLoading}
           >
-            <Paperclip className="w-5 h-5" />
+            {isProcessingOCR ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <Camera className="w-5 h-5" />
+            )}
           </Button>
           <Input
             placeholder="Ketik pertanyaan Anda..."
@@ -315,10 +368,11 @@ export function AIChatbot() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             className="flex-1 bg-background border-none focus-visible:ring-1 focus-visible:ring-primary/20"
+            disabled={isLoading}
           />
           <Button
             size="icon"
-            onClick={handleSend}
+            onClick={() => handleSend()}
             disabled={!input.trim() || isLoading}
             className="shrink-0 rounded-full"
           >
