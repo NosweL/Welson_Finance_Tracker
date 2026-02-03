@@ -117,5 +117,12 @@
   },
   "optionalDependencies": {
     "bufferutil": "^4.0.8"
+  },
+  "scripts": {
+    "dev": "NODE_ENV=development tsx server/index.ts",
+    "build:frontend": "cd client && npm install && npm run build",
+    "build:backend": "tsx script/build.ts",
+    "build": "npm run build:frontend && npm run build:backend",
+    "start": "NODE_ENV=production node dist/index.cjs"
   }
 }
