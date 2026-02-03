@@ -341,7 +341,7 @@ export function AIChatbot() {
           ))}
         </div>
 
-        <div className="p-3 border-t bg-background/50 flex gap-2 items-center">
+    <div className="p-3 border-t bg-background/50 flex gap-2 items-center">
           <input
             type="file"
             accept="image/*"
@@ -355,11 +355,15 @@ export function AIChatbot() {
             className="shrink-0 text-muted-foreground hover:text-primary"
             onClick={() => fileInputRef.current?.click()}
             disabled={isLoading}
+            title="Upload atau Foto Struk"
           >
             {isProcessingOCR ? (
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : (
-              <Camera className="w-5 h-5" />
+              <div className="relative">
+                <Paperclip className="w-5 h-5" />
+                <Camera className="w-3 h-3 absolute -bottom-1 -right-1 bg-background rounded-full" />
+              </div>
             )}
           </Button>
           <Input
