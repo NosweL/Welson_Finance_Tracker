@@ -2,7 +2,16 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { BrainCircuit, Send, Loader2, User, Bot, Paperclip, Check, X } from "lucide-react";
+import {
+  BrainCircuit,
+  Send,
+  Loader2,
+  User,
+  Bot,
+  Paperclip,
+  Check,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { queryClient } from "@/lib/queryClient";
@@ -20,7 +29,7 @@ interface Message {
   };
 }
 
-export function AIChatbox() {
+export function AIChatbot() {
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -67,7 +76,8 @@ export function AIChatbox() {
                 assistantContent += data.content;
                 setMessages((prev) => {
                   const newMessages = [...prev];
-                  newMessages[newMessages.length - 1].content = assistantContent;
+                  newMessages[newMessages.length - 1].content =
+                    assistantContent;
                   return newMessages;
                 });
               }
@@ -111,17 +121,19 @@ export function AIChatbox() {
 
         const chunk = decoder.decode(value);
         const lines = chunk.split("\n");
-        
+
         for (const line of lines) {
           if (line.startsWith("data: ")) {
             try {
               const data = JSON.parse(line.slice(6));
               if (data.content) {
                 assistantContent += data.content;
-                
+
                 // Extract JSON_DATA if present
                 let metadata = undefined;
-                const jsonMatch = assistantContent.match(/JSON_DATA:\s*(\{.*\})/);
+                const jsonMatch = assistantContent.match(
+                  /JSON_DATA:\s*(\{.*\})/,
+                );
                 if (jsonMatch) {
                   try {
                     metadata = { pendingTransaction: JSON.parse(jsonMatch[1]) };
@@ -135,9 +147,12 @@ export function AIChatbox() {
                   const lastIdx = newMessages.length - 1;
                   // Remove the technical metadata from display content
                   const cleanContent = assistantContent
-                    .replace(/JSON_DATA:\s*\{.*\}|DETAIL TRANSAKSI PENDING/g, "")
+                    .replace(
+                      /JSON_DATA:\s*\{.*\}|DETAIL TRANSAKSI PENDING/g,
+                      "",
+                    )
                     .trim();
-                  
+
                   newMessages[lastIdx].content = cleanContent;
                   newMessages[lastIdx].metadata = metadata;
                   return newMessages;
@@ -149,7 +164,13 @@ export function AIChatbox() {
       }
     } catch (error) {
       console.error(error);
-      setMessages((prev) => [...prev, { role: "assistant", content: "Maaf, terjadi kesalahan saat memproses permintaan Anda." }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: "Maaf, terjadi kesalahan saat memproses permintaan Anda.",
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -164,14 +185,16 @@ export function AIChatbox() {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
-        <div 
-          ref={scrollRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4"
-        >
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.length === 0 && (
             <div className="text-center text-muted-foreground py-8">
-              <p className="text-sm italic">Halo, saya adalah penasihat keuangan pribadi Anda.</p>
-              <p className="text-xs mt-2">Tanyakan apa saja tentang pengeluaran, anggaran, atau tips menabung.</p>
+              <p className="text-sm italic">
+                Halo, saya adalah penasihat keuangan pribadi Anda.
+              </p>
+              <p className="text-xs mt-2">
+                Tanyakan apa saja tentang pengeluaran, anggaran, atau tips
+                menabung.
+              </p>
             </div>
           )}
           {messages.map((msg, i) => (
@@ -179,58 +202,92 @@ export function AIChatbox() {
               key={i}
               className={cn(
                 "flex flex-col gap-2 max-w-[85%]",
-                msg.role === "user" ? "ml-auto" : "mr-auto"
+                msg.role === "user" ? "ml-auto" : "mr-auto",
               )}
             >
-              <div className={cn(
-                "flex gap-3",
-                msg.role === "user" ? "flex-row-reverse" : "flex-row"
-              )}>
-                <div className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm",
-                  msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                )}>
-                  {msg.role === "user" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+              <div
+                className={cn(
+                  "flex gap-3",
+                  msg.role === "user" ? "flex-row-reverse" : "flex-row",
+                )}
+              >
+                <div
+                  className={cn(
+                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm",
+                    msg.role === "user"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {msg.role === "user" ? (
+                    <User className="w-4 h-4" />
+                  ) : (
+                    <Bot className="w-4 h-4" />
+                  )}
                 </div>
-                <div className={cn(
-                  "p-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm",
-                  msg.role === "user" 
-                    ? "bg-primary text-primary-foreground rounded-tr-none" 
-                    : "bg-background border rounded-tl-none"
-                )}>
-                  {msg.content || (isLoading && i === messages.length - 1 ? <Loader2 className="w-4 h-4 animate-spin" /> : null)}
+                <div
+                  className={cn(
+                    "p-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm",
+                    msg.role === "user"
+                      ? "bg-primary text-primary-foreground rounded-tr-none"
+                      : "bg-background border rounded-tl-none",
+                  )}
+                >
+                  {msg.content ||
+                    (isLoading && i === messages.length - 1 ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : null)}
                 </div>
               </div>
-              
+
               {msg.metadata?.pendingTransaction && (
                 <Card className="ml-11 mt-1 border-primary/30 bg-primary/5 overflow-hidden animate-in fade-in slide-in-from-top-2">
                   <CardHeader className="p-3 bg-primary/10">
-                    <CardTitle className="text-xs font-semibold text-primary">Konfirmasi Transaksi</CardTitle>
+                    <CardTitle className="text-xs font-semibold text-primary">
+                      Konfirmasi Transaksi
+                    </CardTitle>
                   </CardHeader>
                   <CardContent className="p-3 space-y-2">
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                       <span className="text-muted-foreground">Deskripsi:</span>
-                      <span className="font-medium text-right">{msg.metadata.pendingTransaction.description}</span>
+                      <span className="font-medium text-right">
+                        {msg.metadata.pendingTransaction.description}
+                      </span>
                       <span className="text-muted-foreground">Jumlah:</span>
-                      <span className="font-bold text-right text-primary">Rp{msg.metadata.pendingTransaction.amount.toLocaleString('id-ID')}</span>
+                      <span className="font-bold text-right text-primary">
+                        Rp
+                        {msg.metadata.pendingTransaction.amount.toLocaleString(
+                          "id-ID",
+                        )}
+                      </span>
                       <span className="text-muted-foreground">Tanggal:</span>
-                      <span className="font-medium text-right">{msg.metadata.pendingTransaction.date}</span>
+                      <span className="font-medium text-right">
+                        {msg.metadata.pendingTransaction.date}
+                      </span>
                     </div>
                     <div className="flex gap-2 pt-2">
-                      <Button 
-                        size="sm" 
-                        className="flex-1 h-8 text-[10px]" 
-                        onClick={() => handleConfirmTransaction(msg.metadata?.pendingTransaction)}
+                      <Button
+                        size="sm"
+                        className="flex-1 h-8 text-[10px]"
+                        onClick={() =>
+                          handleConfirmTransaction(
+                            msg.metadata?.pendingTransaction,
+                          )
+                        }
                         disabled={isLoading}
                       >
                         <Check className="w-3 h-3 mr-1" />
                         Simpan
                       </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
+                      <Button
+                        variant="outline"
+                        size="sm"
                         className="flex-1 h-8 text-[10px]"
-                        onClick={() => setMessages(prev => prev.filter((_, idx) => idx !== i))}
+                        onClick={() =>
+                          setMessages((prev) =>
+                            prev.filter((_, idx) => idx !== i),
+                          )
+                        }
                         disabled={isLoading}
                       >
                         <X className="w-3 h-3 mr-1" />
@@ -243,21 +300,25 @@ export function AIChatbox() {
             </div>
           ))}
         </div>
-        
+
         <div className="p-3 border-t bg-background/50 flex gap-2 items-center">
-          <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-primary">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="shrink-0 text-muted-foreground hover:text-primary"
+          >
             <Paperclip className="w-5 h-5" />
           </Button>
-          <Input 
-            placeholder="Ketik pertanyaan Anda..." 
+          <Input
+            placeholder="Ketik pertanyaan Anda..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             className="flex-1 bg-background border-none focus-visible:ring-1 focus-visible:ring-primary/20"
           />
-          <Button 
-            size="icon" 
-            onClick={handleSend} 
+          <Button
+            size="icon"
+            onClick={handleSend}
             disabled={!input.trim() || isLoading}
             className="shrink-0 rounded-full"
           >
@@ -268,4 +329,3 @@ export function AIChatbox() {
     </Card>
   );
 }
-
