@@ -58,7 +58,14 @@ export function AIChatbot() {
 
     try {
       const result = await Tesseract.recognize(file, 'ind+eng', {
-        logger: m => console.log(m)
+        workerParams: {
+          tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz .,-:/',
+        },
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            console.log(`OCR Progress: ${Math.round(m.progress * 100)}%`);
+          }
+        }
       });
       
       const extractedText = result.data.text;
