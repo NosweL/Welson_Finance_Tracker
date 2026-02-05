@@ -61,6 +61,21 @@ Preferred communication style: Simple, everyday language.
 - `shared/` - Shared types, schemas, and route definitions
 - `shared/models/` - Database model definitions
 
+## Vercel Deployment Instructions
+
+Aplikasi ini telah disiapkan untuk di-deploy ke Vercel dengan auto-deploy dari GitHub. Berikut adalah langkah-langkahnya:
+
+1. **GitHub Repository**: Pastikan semua file proyek sudah di-push ke repositori GitHub Anda.
+2. **Vercel Project**: Di dashboard Vercel, pilih "Add New" -> "Project" dan impor repositori tersebut.
+3. **Konfigurasi Environment Variables**: Anda harus menambahkan variabel lingkungan berikut di Vercel:
+   - `DATABASE_URL`: URL koneksi PostgreSQL Anda (misalnya dari Neon atau Vercel Postgres).
+   - `SESSION_SECRET`: String acak untuk keamanan sesi.
+   - `AI_INTEGRATIONS_OPENAI_API_KEY`: API Key OpenAI Anda.
+   - `AI_INTEGRATIONS_OPENAI_BASE_URL`: URL dasar API OpenAI.
+4. **Build Settings**: Vercel akan otomatis mendeteksi konfigurasi Vite melalui `vercel.json`.
+
+**Catatan**: Karena aplikasi ini menggunakan Replit Auth, Anda perlu menyesuaikan sistem autentikasi atau menggunakan penyedia lain jika ingin menggunakan sistem login yang sama di luar lingkungan Replit.
+
 ## External Dependencies
 
 ### Database
